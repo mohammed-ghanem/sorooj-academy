@@ -1,0 +1,92 @@
+"use client";
+
+import { useLayoutEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import TopNotificationHeaderSkeleton from "@/components/skeletons/TopNotificationHeaderSkeleton";
+import ar from "@/app/dictionaries/ar.json";
+import en from "@/app/dictionaries/en.json";
+import { hasAccessToken } from "@/lib/auth/studentGate";
+import { useGetAppContactsQuery } from "@/store/staticPages/staticPagesApi";
+import LangUseParams from "@/translate/LangUseParams";
+
+function toWhatsAppHref(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^(wa\.me|chat\.whatsapp\.com)\//i.test(trimmed)) {
+    return `https://${trimmed}`;
+  }
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length < 8) return "";
+  return `https://wa.me/${digits}`;
+}
+
+type TopNotifcationHeaderProps = {
+  initialLoggedIn: boolean;
+};
+
+const TopNotifcationHeader = ({ initialLoggedIn }: TopNotifcationHeaderProps) => {
+  const lang = LangUseParams();
+  const pathname = usePathname();
+  const locale = lang === "en" ? "en" : "ar";
+  const banner = (locale === "en" ? en : ar).home.whatsappBanner;
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(initialLoggedIn);
+
+  useLayoutEffect(() => {
+    const sync = () => {
+      const next = hasAccessToken();
+      setLoggedIn((current) => (current === next ? current : next));
+    };
+    sync();
+    window.addEventListener("sorooj-auth-session", sync);
+    return () => window.removeEventListener("sorooj-auth-session", sync);
+  }, [pathname]);
+
+  const { data: contacts, isLoading, isUninitialized } = useGetAppContactsQuery(
+    { lang: locale },
+    { skip: !loggedIn, refetchOnMountOrArgChange: true },
+  );
+
+  const textReady = Boolean(banner.message && banner.join);
+  const waitingForText = Boolean(loggedIn) && (!textReady || ((isLoading || isUninitialized) && !contacts));
+
+  if (loggedIn === null || waitingForText) return <TopNotificationHeaderSkeleton />;
+  if (!loggedIn) return null;
+
+  const href = toWhatsAppHref(contacts?.whatsapp || contacts?.phones?.[0] || "");
+
+  return (
+    <div className="w-full px-3 pt-3 sm:px-4">
+      <div
+        className="flex w-full md:w-1/2 mx-auto flex-col items-center justify-center gap-2.5 rounded-xl bkMainColor px-4 py-2.5 shadow-sm sm:flex-row sm:gap-4 sm:px-6"
+        role="region"
+        aria-label={banner.region}
+      >
+        <p className="flex min-w-0 items-center gap-2.5 text-center text-[13px] font-semibold leading-6 text-[#f7f4ee] sm:text-sm sm:text-start">
+          <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-75" />
+            <span className="relative inline-flex h-3 w-3 rounded-full bg-[#25D366] shadow-[0_0_0_3px_rgba(37,211,102,0.2)]" />
+          </span>
+          <span>{banner.message}</span>
+        </p>
+
+        {href ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="scoundBgColor inline-flex w-full shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F854E] sm:w-auto"
+          >
+            {banner.join}
+          </a>
+        ) : (
+          <span className="scoundBgColor inline-flex w-full shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white opacity-60 sm:w-auto">
+            {banner.join}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default TopNotifcationHeader;

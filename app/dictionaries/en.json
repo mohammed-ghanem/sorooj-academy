@@ -12,6 +12,11 @@
       "login": "Login",
       "student": "Student"
     },
+    "whatsappBanner": {
+      "message": "Join the academy WhatsApp group to follow the live broadcast and everything new",
+      "join": "Join and follow",
+      "region": "WhatsApp join invitation"
+    },
     "hero": {
       "enrollNow": "Enroll in the program now",
       "continueStudy": "Continue your learning journey",
