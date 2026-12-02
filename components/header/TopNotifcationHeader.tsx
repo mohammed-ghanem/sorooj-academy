@@ -2,7 +2,9 @@
 
 import { useLayoutEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import TopNotificationHeaderSkeleton from "@/components/skeletons/TopNotificationHeaderSkeleton";
+import TopNotificationHeaderSkeleton, {
+  TopNotificationTextSkeleton,
+} from "@/components/skeletons/TopNotificationHeaderSkeleton";
 import ar from "@/app/dictionaries/ar.json";
 import en from "@/app/dictionaries/en.json";
 import { hasAccessToken } from "@/lib/auth/studentGate";
@@ -48,12 +50,21 @@ const TopNotifcationHeader = ({ initialLoggedIn }: TopNotifcationHeaderProps) =>
   );
 
   const textReady = Boolean(banner.message && banner.join);
-  const waitingForText = Boolean(loggedIn) && (!textReady || ((isLoading || isUninitialized) && !contacts));
+  const waitingForText =
+    !textReady || ((isLoading || isUninitialized) && !contacts);
 
-  if (loggedIn === null || waitingForText) return <TopNotificationHeaderSkeleton />;
+  if (loggedIn === null) {
+    return (
+      <TopNotificationHeaderSkeleton
+        message={banner.message}
+        joinLabel={banner.join}
+      />
+    );
+  }
   if (!loggedIn) return null;
 
   const href = toWhatsAppHref(contacts?.whatsapp || contacts?.phones?.[0] || "");
+  if (!waitingForText && !href) return null;
 
   return (
     <div className="w-full px-3 pt-3 sm:px-4">
@@ -61,13 +72,18 @@ const TopNotifcationHeader = ({ initialLoggedIn }: TopNotifcationHeaderProps) =>
         className="flex w-full md:w-1/2 mx-auto flex-col items-center justify-center gap-2.5 rounded-xl bkMainColor px-4 py-2.5 shadow-sm sm:flex-row sm:gap-4 sm:px-6"
         role="region"
         aria-label={banner.region}
+        aria-busy={waitingForText}
       >
         <p className="flex min-w-0 items-center gap-2.5 text-center text-[13px] font-semibold leading-6 text-[#f7f4ee] sm:text-sm sm:text-start">
           <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-75" />
             <span className="relative inline-flex h-3 w-3 rounded-full bg-[#25D366] shadow-[0_0_0_3px_rgba(37,211,102,0.2)]" />
           </span>
-          <span>{banner.message}</span>
+          {waitingForText ? (
+            <TopNotificationTextSkeleton text={banner.message} />
+          ) : (
+            <span>{banner.message}</span>
+          )}
         </p>
 
         {href ? (
@@ -80,7 +96,7 @@ const TopNotifcationHeader = ({ initialLoggedIn }: TopNotifcationHeaderProps) =>
             {banner.join}
           </a>
         ) : (
-          <span className="scoundBgColor inline-flex w-full shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white opacity-60 sm:w-auto">
+          <span className={`scoundBgColor inline-flex w-full shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white sm:w-auto ${waitingForText ? "" : "opacity-60"}`}>
             {banner.join}
           </span>
         )}
