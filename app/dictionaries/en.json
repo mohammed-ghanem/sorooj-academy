@@ -15,7 +15,8 @@
     "whatsappBanner": {
       "message": "Join the academy WhatsApp group to follow the live broadcast and everything new",
       "join": "Join and follow",
-      "region": "WhatsApp join invitation"
+      "region": "WhatsApp join invitation",
+      "empty": "No groups are available to join right now. Please try again later."
     },
     "hero": {
       "enrollNow": "Enroll in the program now",

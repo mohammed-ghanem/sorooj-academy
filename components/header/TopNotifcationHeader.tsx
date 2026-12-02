@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { toast } from "sonner";
 import TopNotificationHeaderSkeleton, {
   TopNotificationTextSkeleton,
 } from "@/components/skeletons/TopNotificationHeaderSkeleton";
@@ -95,9 +96,14 @@ const TopNotifcationHeader = ({ initialLoggedIn }: TopNotifcationHeaderProps) =>
             {banner.join}
           </a>
         ) : (
-          <span className={`scoundBgColor inline-flex w-full shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white sm:w-auto ${waitingForText ? "" : "opacity-60"}`}>
+          <button
+            type="button"
+            disabled={waitingForText}
+            onClick={() => toast.message(banner.empty)}
+            className="scoundBgColor inline-flex w-full shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F854E] disabled:cursor-default disabled:hover:opacity-100 sm:w-auto"
+          >
             {banner.join}
-          </span>
+          </button>
         )}
       </div>
     </div>
