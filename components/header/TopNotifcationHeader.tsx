@@ -64,7 +64,6 @@ const TopNotifcationHeader = ({ initialLoggedIn }: TopNotifcationHeaderProps) =>
   if (!loggedIn) return null;
 
   const href = toWhatsAppHref(contacts?.whatsapp || contacts?.phones?.[0] || "");
-  if (!waitingForText && !href) return null;
 
   return (
     <div className="w-full px-3 pt-3 sm:px-4">
