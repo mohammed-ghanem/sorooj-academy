@@ -108,7 +108,7 @@ const SingleLearningPathes = () => {
           )}
 
           {!isLoading && !isError && categories.length > 0 && (
-            <div className="grid grid-cols-1 gap-x-10 gap-y-20 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-4 lg:gap-y-8">
+            <div className="grid grid-cols-1 gap-x-10 gap-y-20 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-3 xl:grid-cols-4 lg:gap-y-8">
               {categories.map((item, index) => {
                 const href = `/${lang}/single-learning-pathes/${item.id}`;
 

@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Holds the same width as the notification sentence so the button does not jump. */
@@ -18,15 +19,22 @@ export function TopNotificationTextSkeleton({ text }: { text: string }) {
 type TopNotificationHeaderSkeletonProps = {
   message: string;
   joinLabel: string;
+  noticeRef?: Ref<HTMLDivElement>;
 };
 
 /** Same shell as `TopNotifcationHeader` while the session or the sentence is still loading. */
 export default function TopNotificationHeaderSkeleton({
   message,
   joinLabel,
+  noticeRef,
 }: TopNotificationHeaderSkeletonProps) {
   return (
-    <div className="w-full px-3 pt-3 sm:px-4" aria-hidden="true">
+    <div
+      ref={noticeRef}
+      data-student-notice=""
+      className="w-full px-3 pt-3 sm:px-4"
+      aria-hidden="true"
+    >
       <div
         className="flex w-full md:w-1/2 mx-auto flex-col items-center justify-center gap-2.5 rounded-xl bkMainColor px-4 py-2.5 shadow-sm sm:flex-row sm:gap-4 sm:px-6"
         aria-busy="true"

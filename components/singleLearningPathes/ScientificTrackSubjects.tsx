@@ -180,7 +180,12 @@ const ScientificTrackSubjects = () => {
       />
 
       <div className="bg-[#F6F6F6] px-2 pt-4 pb-16 md:pt-6 md:pb-24" dir={dir}>
-        {showSkeleton && <SingleTermDetailSkeleton />}
+        {showSkeleton && (
+          <SingleTermDetailSkeleton
+            containerClassName="container mx-auto w-[95%] py-4 md:w-[80%] md:py-20"
+            gridClassName="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          />
+        )}
 
         {!showSkeleton && isUnauthenticated && (
           <div className="container mx-auto mt-10 w-[80%]">
@@ -225,13 +230,13 @@ const ScientificTrackSubjects = () => {
         )}
 
         {!showSkeleton && !showError && !isUnauthenticated && data && (
-          <div className="container mx-auto w-[80%] py-4 md:py-20">
+          <div className="container mx-auto  w-[95%] md:w-[80%] py-4 md:py-20">
             {subjects.length === 0 ? (
               <p className="text-center text-sm text-gray-600">
                 {t?.emptySubjects}
               </p>
             ) : (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {subjects.map((subject) => {
                   const progressPercent = subject.lessonsProgress.percentage;
 

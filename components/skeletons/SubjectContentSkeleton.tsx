@@ -38,11 +38,17 @@ function SidebarStatSkeleton() {
   );
 }
 
-/** Subject page: lessons grid + sidebar — matches `SubjectContent.tsx`. */
-export default function SubjectContentSkeleton() {
+type SubjectContentSkeletonProps = {
+  className?: string;
+};
+
+/** Subject page: lessons grid + sidebar. Default width matches `SubjectContent.tsx`. */
+export default function SubjectContentSkeleton({
+  className = "container mx-auto grid w-[90%] grid-cols-1 gap-6 lg:grid-cols-12",
+}: SubjectContentSkeletonProps) {
   return (
     <div
-      className="container mx-auto grid w-[90%] grid-cols-1 gap-6 lg:grid-cols-12"
+      className={className}
       aria-busy="true"
       aria-label="Loading subject"
     >
@@ -77,8 +83,17 @@ export default function SubjectContentSkeleton() {
   );
 }
 
-export function SubjectContentHeroTitleSkeleton() {
+export function SubjectContentHeroTitleSkeleton({
+  withBackLink = false,
+}: {
+  withBackLink?: boolean;
+}) {
   return (
-    <Skeleton className="mx-auto mt-2 h-8 w-56 max-w-[90%] rounded-md scoundBgColor opacity-15" />
+    <div className="flex w-full flex-col items-center">
+      {withBackLink && (
+        <Skeleton className="mb-2 h-4 w-40 rounded-md scoundBgColor opacity-15" />
+      )}
+      <Skeleton className="mx-auto mt-2 mb-4 h-8 w-56 max-w-[90%] rounded-md scoundBgColor opacity-15" />
+    </div>
   );
 }

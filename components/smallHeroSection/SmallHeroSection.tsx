@@ -6,7 +6,7 @@ type SmallHeroSectionProps = {
 
 const SmallHeroSection = ({ title }: SmallHeroSectionProps) => {
   return (
-    <section className="relative h-[45vh] w-full flex items-center justify-center overflow-hidden">
+    <section className="studentNoticeClearSmall relative h-[45vh] w-full flex items-center justify-center overflow-hidden">
 
       {/* Left */}
       <div className="absolute left-0 top-0 w-100 h-screen!">

@@ -76,7 +76,7 @@ const HeroSection = () => {
 
   return (
     <div className="relative">
-      <section className="relative h-screen w-full flex items-center justify-center overflow-hidden">
+      <section className="studentNoticeClear relative h-screen w-full flex items-center justify-center overflow-hidden">
         <div className="absolute left-0 top-0  w-100 h-screen!">
           <Image
             src="/assets/images/frame2.png"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import TopNotificationHeaderSkeleton, {
@@ -34,6 +34,7 @@ const TopNotifcationHeader = ({ initialLoggedIn }: TopNotifcationHeaderProps) =>
   const locale = lang === "en" ? "en" : "ar";
   const banner = (locale === "en" ? en : ar).home.whatsappBanner;
   const [loggedIn, setLoggedIn] = useState<boolean | null>(initialLoggedIn);
+  const noticeRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const sync = () => {
@@ -54,9 +55,33 @@ const TopNotifcationHeader = ({ initialLoggedIn }: TopNotifcationHeaderProps) =>
   const waitingForText =
     !textReady || ((isLoading || isUninitialized) && !contacts);
 
+  useLayoutEffect(() => {
+    const node = noticeRef.current;
+    const root = document.documentElement;
+    if (!node) {
+      root.style.removeProperty("--student-notice-h");
+      return;
+    }
+
+    const apply = () => {
+      root.style.setProperty("--student-notice-h", `${node.offsetHeight}px`);
+    };
+
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(node);
+    window.addEventListener("resize", apply);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", apply);
+      root.style.removeProperty("--student-notice-h");
+    };
+  }, [loggedIn, waitingForText]);
+
   if (loggedIn === null) {
     return (
       <TopNotificationHeaderSkeleton
+        noticeRef={noticeRef}
         message={banner.message}
         joinLabel={banner.join}
       />
@@ -67,7 +92,7 @@ const TopNotifcationHeader = ({ initialLoggedIn }: TopNotifcationHeaderProps) =>
   const href = toWhatsAppHref(contacts?.whatsapp || contacts?.phones?.[0] || "");
 
   return (
-    <div className="w-full px-3 pt-3 sm:px-4">
+    <div ref={noticeRef} data-student-notice="" className="w-full px-3 pt-3 sm:px-4">
       <div
         className="flex w-full md:w-1/2 mx-auto flex-col items-center justify-center gap-2.5 rounded-xl bkMainColor px-4 py-2.5 shadow-sm sm:flex-row sm:gap-4 sm:px-6"
         role="region"

@@ -36,21 +36,23 @@ function SubjectCardSkeleton() {
 
 type SingleTermDetailSkeletonProps = {
   count?: number;
+  containerClassName?: string;
+  gridClassName?: string;
 };
 
-/** Term detail: grid of subject cards — matches `SingleTerm.tsx`. */
+/** Term detail: grid of subject cards. Defaults match the previous term layout. */
 export default function SingleTermDetailSkeleton({
   count = 4,
+  containerClassName = "container mx-auto w-[80%] py-4 md:py-20",
+  gridClassName = "grid grid-cols-1 gap-6 md:grid-cols-4",
 }: SingleTermDetailSkeletonProps) {
   return (
-    <div
-      className="container mx-auto grid w-[80%] grid-cols-1 gap-6 py-4 md:grid-cols-4 md:py-20"
-      aria-busy="true"
-      aria-label="Loading term subjects"
-    >
-      {Array.from({ length: count }).map((_, i) => (
-        <SubjectCardSkeleton key={`term-subject-skeleton-${i}`} />
-      ))}
+    <div className={containerClassName} aria-busy="true" aria-label="Loading term subjects">
+      <div className={gridClassName}>
+        {Array.from({ length: count }).map((_, i) => (
+          <SubjectCardSkeleton key={`term-subject-skeleton-${i}`} />
+        ))}
+      </div>
     </div>
   );
 }

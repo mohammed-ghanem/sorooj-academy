@@ -202,6 +202,29 @@ svg {
 .lightBgColor {
   background: #f5f3ed;
 }
+
+/* Logged-in notice pushes the navbar down. Subpage titles clear it, with a little air so they do not sit on the bar. */
+:root:has([data-student-notice]) {
+  --student-notice-h: 4.75rem;
+}
+
+@media (max-width: 639px) {
+  :root:has([data-student-notice]) {
+    --student-notice-h: 8.75rem;
+  }
+}
+
+:root:has([data-student-notice]) .studentNoticeClearSmall {
+  height: calc(45vh + var(--student-notice-h, 0px) + 1.25rem);
+  padding-top: calc(var(--student-notice-h, 0px) + 1.25rem);
+}
+
+@media (max-width: 767px) {
+  .studentNoticeClear {
+    height: calc(100vh + var(--student-notice-h, 0px));
+    padding-top: var(--student-notice-h, 0px);
+  }
+}
 .studyTermsOverlayBg {
   background: linear-gradient(1deg, #e9dcc185 0%, rgb(245 243 238 / 0%) 100%);
 }

@@ -1785,33 +1785,33 @@ const SingleLessonContent = () => {
               {/* Main player */}
               <div className="order-1 lg:order-0 lg:col-span-8 lg:row-start-1">
                 <div className="bg-white rounded-2xl p-4 md:p-5 shadow-r-sm">
-                  <div className="mb-3 flex items-start justify-between gap-3">
-                    <div className="flex items-center justify-between mb-4 w-full">
-                      <h2 className="text-lg font-semibold">{lesson.title}</h2>
+                  <div className="mb-4 flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <h2 className="text-lg font-semibold">{lesson.title}</h2>
 
-                      {hasVideos &&
-                      activeVideo &&
-                      activePlayback &&
-                      !activeVideoWatchCompleted ? (
-                        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            disabled={completingWatch}
-                            onClick={() => void handleWatchComplete()}
-                            className="text-[13px] text-white bkMainColor px-4 py-2 mt-2.5 rounded-md
-                             font-medium flex items-center gap-1 cursor-pointer disabled:opacity-60"
-                          >
-                            <span>{t?.watchComplete}</span>
-                            <Check size={16} />
-                          </button>
-                          {renderLessonFinalExamButton()}
-                        </div>
-                      ) : (
-                        renderLessonFinalExamButton({
-                          className: "mt-4",
-                        })
-                      )}
-                    </div>
+                    {hasVideos &&
+                    activeVideo &&
+                    activePlayback &&
+                    !activeVideoWatchCompleted ? (
+                      <div className="flex w-full flex-col gap-2 md:w-auto md:shrink-0 md:flex-row md:flex-nowrap md:items-center md:justify-end">
+                        <button
+                          type="button"
+                          disabled={completingWatch}
+                          onClick={() => void handleWatchComplete()}
+                          className="text-[13px] text-white bkMainColor px-4 py-2 rounded-md
+                           font-medium flex w-full shrink-0 items-center justify-center gap-1 cursor-pointer disabled:opacity-60 md:w-auto"
+                        >
+                          <span>{t?.watchComplete}</span>
+                          <Check size={16} />
+                        </button>
+                        {renderLessonFinalExamButton({
+                          className: "mt-0 w-full shrink-0 justify-center md:w-auto",
+                        })}
+                      </div>
+                    ) : (
+                      renderLessonFinalExamButton({
+                        className: "w-full justify-center md:w-auto",
+                      })
+                    )}
                   </div>
 
                   {hasVideos && activePlayback ? (

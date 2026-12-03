@@ -212,6 +212,7 @@ function parseYoutubeIdFromValue(value: string): string {
   const patterns = [
     /(?:youtube\.com\/embed\/)([\w-]{11})/,
     /(?:youtube\.com\/watch\?v=)([\w-]{11})/,
+    /(?:youtube\.com\/live\/)([\w-]{11})/,
     /(?:youtu\.be\/)([\w-]{11})/,
     /(?:youtube\.com\/shorts\/)([\w-]{11})/,
     /(?:youtube\.com\/v\/)([\w-]{11})/,
@@ -232,7 +233,7 @@ function extractYoutubeFromHtml(html: string): string {
     if (id) return id;
   }
   const idMatch = html.match(
-    /(?:youtube\.com\/embed\/|youtu\.be\/|watch\?v=)([\w-]{11})/,
+    /(?:youtube\.com\/embed\/|youtube\.com\/live\/|youtu\.be\/|watch\?v=)([\w-]{11})/,
   );
   return idMatch?.[1] ?? "";
 }

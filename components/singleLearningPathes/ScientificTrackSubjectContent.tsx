@@ -618,29 +618,33 @@ const ScientificTrackSubjectContent = () => {
     <div>
       <SmallHeroSection
         title={
-          <div className="w-full max-w-3xl text-center">
-            <Link
-              href={categoryHref}
-              className="mb-2 inline-block text-sm scoundColor hover:underline"
-            >
-              ← {t?.backToSubjects ?? t?.back}
-            </Link>
+          <div className="mt-20 w-full max-w-3xl text-center">
             {showSkeleton || !subject ? (
-              <SubjectContentHeroTitleSkeleton />
+              <SubjectContentHeroTitleSkeleton withBackLink />
             ) : (
-              <h1 className="mt-2 mb-4 text-2xl font-semibold">
-                <span className="mainColor">
-                  {subjectT?.heroLabel ?? t?.subjectHeroLabel}{" "}
-                </span>
-                <span className="scoundColor">{subject.title}</span>
-              </h1>
+              <>
+                <Link
+                  href={categoryHref}
+                  className="mb-2 inline-block text-sm scoundColor hover:underline"
+                >
+                  ← {t?.backToSubjects ?? t?.back}
+                </Link>
+                <h1 className="mt-2 mb-4 text-2xl font-semibold">
+                  <span className="mainColor">
+                    {subjectT?.heroLabel ?? t?.subjectHeroLabel}{" "}
+                  </span>
+                  <span className="scoundColor">{subject.title}</span>
+                </h1>
+              </>
             )}
           </div>
         }
       />
 
       <div className="bg-[#F6F6F6] px-2 pt-4 pb-16 md:pt-6 md:pb-24" dir={dir}>
-        {showSkeleton && <SubjectContentSkeleton />}
+        {showSkeleton && (
+          <SubjectContentSkeleton className="container mx-auto grid w-[95%] grid-cols-1 gap-6 md:w-[80%] lg:grid-cols-12" />
+        )}
 
         {!showSkeleton && isUnauthenticated && (
           <div className="container mx-auto mt-10 w-[90%]">
@@ -694,7 +698,7 @@ const ScientificTrackSubjectContent = () => {
         )}
 
         {!showSkeleton && !showError && !isUnauthenticated && subject && (
-          <div className="container mx-auto grid w-[90%] grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="container mx-auto grid w-[95%] md:w-[80%] grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="rounded-2xl bg-white p-4 shadow-r-sm md:p-6 lg:col-span-8">
               <div className="mb-4">
                 <h3 className="text-lg font-semibold mainColor">
@@ -859,13 +863,14 @@ const ScientificTrackSubjectContent = () => {
               )}
             </div>
 
-            <div className="mx-auto h-fit w-[95%] rounded-2xl bg-white p-4 shadow-r-sm lg:col-span-4">
-              <div className="relative mb-4 h-56 w-full">
+            <div className="mx-auto h-fit md:w-[80%] rounded-2xl bg-white p-4 shadow-r-sm lg:col-span-4">
+              <div className="relative mb-4 w-full overflow-hidden rounded-xl md:h-56">
                 <Image
                   src={subject.cover || card.src}
                   alt={subject.title}
-                  fill
-                  className="rounded-xl object-cover"
+                  width={card.width}
+                  height={card.height}
+                  className="h-auto w-full rounded-xl object-cover md:absolute md:inset-0 md:h-full"
                   unoptimized={Boolean(subject.cover)}
                 />
               </div>
