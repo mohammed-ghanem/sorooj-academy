@@ -251,10 +251,10 @@ const ScientificTrackSubjects = () => {
                           handleSubjectActivate(subject.id),
                         )
                       }
-                      className="cursor-pointer overflow-hidden rounded-xl bg-white pb-4 text-center shadow-r-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9F854E]/40 sm:rounded-2xl sm:text-right"
+                      className="flex h-full cursor-pointer flex-col overflow-hidden rounded-xl bg-white pb-4 text-center shadow-r-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9F854E]/40 sm:rounded-2xl sm:text-right"
                       aria-label={subject.title}
                     >
-                      <div className="relative mb-4 h-40 w-full">
+                      <div className="relative mb-4 h-40 w-full shrink-0">
                         <Image
                           src={subject.cover || card.src}
                           fill
@@ -264,7 +264,7 @@ const ScientificTrackSubjects = () => {
                         />
                       </div>
 
-                      <div className="mx-4">
+                      <div className="mx-4 flex flex-1 flex-col">
                         <div className="mb-4 flex items-center justify-between">
                           <h2 className="text-md font-semibold mainColor">
                             {subject.title}
@@ -294,37 +294,39 @@ const ScientificTrackSubjects = () => {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm font-semibold mainColor">
-                            {termT?.progress ?? t?.progress}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            {progressPercent}%
-                          </p>
-                        </div>
+                        <div className="mt-auto pt-4">
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm font-semibold mainColor">
+                              {termT?.progress ?? t?.progress}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {progressPercent}%
+                            </p>
+                          </div>
 
-                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-200">
-                          <div
-                            className="h-full scoundBgColor transition-all duration-500"
-                            style={{ width: `${progressPercent}%` }}
-                          />
-                        </div>
+                          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                            <div
+                              className="h-full scoundBgColor transition-all duration-500"
+                              style={{ width: `${progressPercent}%` }}
+                            />
+                          </div>
 
-                        <hr className="my-2" />
+                          <hr className="my-2" />
 
-                        <div className="mt-4 text-end">
-                          <span
-                            className={cn(
-                              "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-white bkMainColor",
-                            )}
-                          >
-                            {getSubjectActionLabel(progressPercent, {
-                              startStudy: termT?.startStudy ?? t?.startStudy,
-                              continueStudy:
-                                termT?.continueStudy ?? t?.continueStudy,
-                              reviewStudy: termT?.reviewStudy ?? t?.reviewStudy,
-                            })}
-                          </span>
+                          <div className="mt-4 flex justify-end">
+                            <span
+                              className={cn(
+                                "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-white bkMainColor",
+                              )}
+                            >
+                              {getSubjectActionLabel(progressPercent, {
+                                startStudy: termT?.startStudy ?? t?.startStudy,
+                                continueStudy:
+                                  termT?.continueStudy ?? t?.continueStudy,
+                                reviewStudy: termT?.reviewStudy ?? t?.reviewStudy,
+                              })}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
