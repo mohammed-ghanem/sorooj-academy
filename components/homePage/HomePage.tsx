@@ -5,11 +5,13 @@ import WhySection from "./WhySection"
 import OurGoals from "./OurGoals"
 import StudyMethod from "./StudyMethod"
 import StudyTerms from "./StudyTerms"
+import Ads from "@/components/ads/Ads"
 
 
 const HomePage = () => {
   return (
     <div>
+      <Ads />
       <HeroSection />
       <StatusSection/>
       <AboutSection/>

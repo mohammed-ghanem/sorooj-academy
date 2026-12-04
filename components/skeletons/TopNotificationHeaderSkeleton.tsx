@@ -1,5 +1,4 @@
 import type { Ref } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 
 /** Holds the same width as the notification sentence so the button does not jump. */
 export function TopNotificationTextSkeleton({ text }: { text: string }) {
@@ -8,8 +7,8 @@ export function TopNotificationTextSkeleton({ text }: { text: string }) {
       <span className="invisible text-[13px] font-semibold leading-6 sm:text-sm">
         {text}
       </span>
-      <Skeleton
-        className="absolute inset-y-1 inset-x-0 rounded-md bg-[#f7f4ee]/30"
+      <span
+        className="absolute inset-y-1 inset-x-0 animate-pulse rounded-md bg-[#f7f4ee]/30"
         aria-hidden
       />
     </span>

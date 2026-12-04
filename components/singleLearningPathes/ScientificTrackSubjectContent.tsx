@@ -61,6 +61,7 @@ import level from "@/public/assets/images/level.svg";
 import lessonsIcon from "@/public/assets/images/lessons.svg";
 import { useRequestSubjectExamAttemptMutation } from "@/store/subjects/subjectsApi";
 
+
 const LESSON_CARD_SUMMARY_MAX_LENGTH = 45;
 
 function formatLessonLabel(template: string | undefined, index: number) {

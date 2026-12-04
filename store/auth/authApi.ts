@@ -21,6 +21,22 @@ export type Country = {
   created_at?: string;
 };
 
+/** Hidden from registration and profile country pickers. */
+function isIsraelCountry(name: string): boolean {
+  const folded = name
+    .trim()
+    .toLocaleLowerCase("en")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/\s+/g, " ");
+  return (
+    folded === "israel" ||
+    folded === "israël" ||
+    folded === "اسرائيل" ||
+    folded === "state of israel" ||
+    folded === "دولة اسرائيل"
+  );
+}
+
 /** Laravel-style auth payloads: token may live on `data.user.access_token` or flat `data.access_token`. */
 const getAccessTokenFromResponse = (payload: unknown): string | undefined => {
   const d = payload as {
@@ -119,7 +135,9 @@ export const authApi = createApi({
       transformResponse: (response: { data?: Country[] }) => {
         const list = response?.data;
         if (!Array.isArray(list)) return [];
-        return list.filter((c) => c.is_active !== false);
+        return list.filter(
+          (c) => c.is_active !== false && !isIsraelCountry(c.name ?? ""),
+        );
       },
     }),
 
