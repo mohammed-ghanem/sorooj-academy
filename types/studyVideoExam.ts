@@ -17,6 +17,8 @@ export type VideoExam = {
   id: number;
   title: string;
   questions: VideoExamQuestion[];
+  /** Attempts still available for this exam. */
+  remainingAttempts?: number;
 };
 
 /** Question types returned by the student exam API. */

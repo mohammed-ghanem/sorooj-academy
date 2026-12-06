@@ -683,7 +683,56 @@ function unwrapExamResponse(response: unknown): ExamApiPayload | null {
     return null;
   }
 
-  return { ...examMeta, questions };
+  const merged: ExamApiPayload = { ...examMeta, questions };
+  const attemptKeys = [
+    "max_attempts",
+    "maxAttempts",
+    "remaining_attempts",
+    "attempts_remaining",
+    "attempts_left",
+  ] as const;
+  for (const key of attemptKeys) {
+    if (merged[key] == null && data[key] != null) {
+      merged[key] = data[key];
+    }
+  }
+
+  return merged;
+}
+
+function readNonNegativeInt(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Math.max(0, Math.trunc(value));
+  }
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return Math.max(0, Math.trunc(parsed));
+  }
+  return undefined;
+}
+
+function readFirstAttemptCount(
+  source: Record<string, unknown>,
+  keys: string[],
+): number | undefined {
+  for (const key of keys) {
+    const count = readNonNegativeInt(source[key]);
+    if (count !== undefined) return count;
+  }
+  return undefined;
+}
+
+/** Remaining tries shown in the exam popup. `max_attempts` is the source field. */
+function resolveRemainingAttempts(
+  raw: Record<string, unknown>,
+): number | undefined {
+  return readFirstAttemptCount(raw, [
+    "remaining_attempts",
+    "attempts_remaining",
+    "attempts_left",
+    "max_attempts",
+    "maxAttempts",
+  ]);
 }
 
 function mapExamOption(raw: ExamOptionApiPayload): VideoExamOption | null {
@@ -757,7 +806,12 @@ function mapPayloadToVideoExam(raw: ExamApiPayload): VideoExam {
     })
     .map(({ id, text, type, options }) => ({ id, text, type, options }));
 
-  return { id, title, questions };
+  return {
+    id,
+    title,
+    questions,
+    remainingAttempts: resolveRemainingAttempts(raw),
+  };
 }
 
 function parseExamPercentageScore(...candidates: unknown[]): number | undefined {

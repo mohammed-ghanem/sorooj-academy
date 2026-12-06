@@ -244,6 +244,8 @@
       "examTotalQuestions": "Total questions",
       "examAnsweredQuestions": "Answered questions",
       "examRemainingQuestions": "Remaining questions",
+      "examRemainingAttempts": "Remaining attempts",
+      "examAttemptsWarning": "Please review the lesson carefully. Your attempts are limited. If you use them all without passing, your study program will be stopped, and you will need to submit a request to the administration for an evaluation and to reopen additional exam attempts.",
       "examConfirmSubmit": "Confirm submission",
       "examBackToReview": "Back to review",
       "examFailDescription": "Review the lesson content and try the exam again to complete this lesson.",

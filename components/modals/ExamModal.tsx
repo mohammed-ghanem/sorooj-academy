@@ -49,6 +49,8 @@ export type ExamModalLabels = {
   totalQuestions: string;
   answeredQuestions: string;
   remainingQuestions: string;
+  remainingAttempts: string;
+  attemptsWarning: string;
   confirmSubmit: string;
   backToReview: string;
   passedTitle: string;
@@ -243,6 +245,13 @@ export default function ExamModal({
         ) : (
           <>
             <div className="border-b border-[#efe7d8] bg-white px-5 py-4 sm:px-8">
+              {exam.remainingAttempts !== undefined ? (
+                <ExamAttemptsNotice
+                  remaining={exam.remainingAttempts}
+                  label={labels.remainingAttempts}
+                  warning={labels.attemptsWarning}
+                />
+              ) : null}
               <DialogTitle
                 className={cn(
                   "text-lg font-semibold mainColor sm:text-xl",
@@ -380,6 +389,36 @@ export default function ExamModal({
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ExamAttemptsNotice({
+  remaining,
+  label,
+  warning,
+}: {
+  remaining: number;
+  label: string;
+  warning: string;
+}) {
+  return (
+    <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 pe-8">
+      <div className="flex items-center gap-2 text-red-700">
+        <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75 motion-reduce:animate-none" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-600" />
+        </span>
+        <span
+          className="h-0.5 w-6 shrink-0 rounded-full bg-red-600"
+          aria-hidden
+        />
+        <p className="text-sm font-semibold leading-none">
+          {label}
+          <span className="ms-1.5 tabular-nums">{remaining}</span>
+        </p>
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-red-600">{warning}</p>
+    </div>
   );
 }
 

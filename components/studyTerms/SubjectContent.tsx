@@ -563,6 +563,8 @@ const SubjectContent = () => {
       totalQuestions: lessonT?.examTotalQuestions ?? "",
       answeredQuestions: lessonT?.examAnsweredQuestions ?? "",
       remainingQuestions: lessonT?.examRemainingQuestions ?? "",
+      remainingAttempts: lessonT?.examRemainingAttempts ?? "",
+      attemptsWarning: lessonT?.examAttemptsWarning ?? "",
       confirmSubmit: lessonT?.examConfirmSubmit ?? "",
       backToReview: lessonT?.examBackToReview ?? "",
       passedTitle: t?.subjectExamPassed ?? "",

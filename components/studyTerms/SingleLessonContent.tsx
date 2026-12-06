@@ -1434,6 +1434,8 @@ const SingleLessonContent = () => {
       totalQuestions: t?.examTotalQuestions ?? "",
       answeredQuestions: t?.examAnsweredQuestions ?? "",
       remainingQuestions: t?.examRemainingQuestions ?? "",
+      remainingAttempts: t?.examRemainingAttempts ?? "",
+      attemptsWarning: t?.examAttemptsWarning ?? "",
       confirmSubmit: t?.examConfirmSubmit ?? "",
       backToReview: t?.examBackToReview ?? "",
       passedTitle:
