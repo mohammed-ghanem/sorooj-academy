@@ -19,6 +19,7 @@ const PROTECTED_SEGMENTS = new Set([
   "profile",
   "update-profile",
   "change-password",
+  "select-group",
 ]);
 
 function isLocale(value: string): value is Locale {

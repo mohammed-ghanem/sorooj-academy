@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -109,6 +109,8 @@ export default function ExamModal({
   const [articleAnswers, setArticleAnswers] = useState<Record<number, string>>(
     {},
   );
+  const [attemptsWarningOpen, setAttemptsWarningOpen] = useState(true);
+  const attemptsWarningPinned = useRef(false);
 
   const optionLabels = useMemo(
     () => ({
@@ -153,6 +155,16 @@ export default function ExamModal({
     setSelectedAnswers({});
     setArticleAnswers({});
   }, [exam?.id]);
+
+  useEffect(() => {
+    if (!open) return;
+    attemptsWarningPinned.current = false;
+    setAttemptsWarningOpen(true);
+    const timer = window.setTimeout(() => {
+      if (!attemptsWarningPinned.current) setAttemptsWarningOpen(false);
+    }, 8000);
+    return () => window.clearTimeout(timer);
+  }, [open, exam?.id]);
 
   const handleSelectAnswer = (questionId: number, optionId: number) => {
     setSelectedAnswers((prev) => ({ ...prev, [questionId]: optionId }));
@@ -244,12 +256,17 @@ export default function ExamModal({
           </>
         ) : (
           <>
-            <div className="border-b border-[#efe7d8] bg-white px-5 py-4 sm:px-8">
+            <div className="border-b border-[#efe7d8] bg-white px-5 py-2 sm:px-8">
               {exam.remainingAttempts !== undefined ? (
                 <ExamAttemptsNotice
                   remaining={exam.remainingAttempts}
                   label={labels.remainingAttempts}
                   warning={labels.attemptsWarning}
+                  expanded={attemptsWarningOpen}
+                  onToggle={() => {
+                    attemptsWarningPinned.current = true;
+                    setAttemptsWarningOpen((current) => !current);
+                  }}
                 />
               ) : null}
               <DialogTitle
@@ -330,41 +347,43 @@ export default function ExamModal({
               />
             ) : null}
 
-            <div className="flex flex-col gap-3 border-t border-[#efe7d8] bg-white px-5 py-4 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-              <Button
-                type="button"
-                className="order-1 scoundBgColor text-white hover:opacity-90 lg:order-3"
-                disabled={activeIndex >= totalQuestions - 1}
-                onClick={() =>
-                  setActiveIndex((index) =>
-                    Math.min(index + 1, totalQuestions - 1),
-                  )
-                }
-              >
-                <span className="me-1">{labels.next}</span>
-                {rtl ? (
-                  <ChevronLeft className="h-4 w-4" aria-hidden />
-                ) : (
-                  <ChevronRight className="h-4 w-4" aria-hidden />
-                )}
-              </Button>
+            <div className="flex flex-col gap-3 border-t border-[#efe7d8] bg-white px-5 py-2 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+              <div className="flex w-full items-center justify-between gap-3 lg:contents">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-auto border-gray-300 bg-white lg:order-1"
+                  disabled={activeIndex === 0}
+                  onClick={() =>
+                    setActiveIndex((index) => Math.max(index - 1, 0))
+                  }
+                >
+                  {rtl ? (
+                    <ChevronRight className="h-4 w-4" aria-hidden />
+                  ) : (
+                    <ChevronLeft className="h-4 w-4" aria-hidden />
+                  )}
+                  <span className="ms-1">{labels.previous}</span>
+                </Button>
 
-              <Button
-                type="button"
-                variant="outline"
-                className="order-2 border-gray-300 bg-white lg:order-1"
-                disabled={activeIndex === 0}
-                onClick={() =>
-                  setActiveIndex((index) => Math.max(index - 1, 0))
-                }
-              >
-                {rtl ? (
-                  <ChevronRight className="h-4 w-4" aria-hidden />
-                ) : (
-                  <ChevronLeft className="h-4 w-4" aria-hidden />
-                )}
-                <span className="ms-1">{labels.previous}</span>
-              </Button>
+                <Button
+                  type="button"
+                  className="w-auto scoundBgColor text-white hover:opacity-90 lg:order-3"
+                  disabled={activeIndex >= totalQuestions - 1}
+                  onClick={() =>
+                    setActiveIndex((index) =>
+                      Math.min(index + 1, totalQuestions - 1),
+                    )
+                  }
+                >
+                  <span className="me-1">{labels.next}</span>
+                  {rtl ? (
+                    <ChevronLeft className="h-4 w-4" aria-hidden />
+                  ) : (
+                    <ChevronRight className="h-4 w-4" aria-hidden />
+                  )}
+                </Button>
+              </div>
 
               <div className="contents lg:order-2 lg:flex lg:flex-row lg:gap-2">
                 <Button
@@ -396,14 +415,28 @@ function ExamAttemptsNotice({
   remaining,
   label,
   warning,
+  expanded,
+  onToggle,
 }: {
   remaining: number;
   label: string;
   warning: string;
+  expanded: boolean;
+  onToggle: () => void;
 }) {
   return (
-    <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 pe-8">
-      <div className="flex items-center gap-2 text-red-700">
+    <div
+      className={cn(
+        "rounded-xl border border-red-200 bg-red-50 px-3 py-2 pe-8",
+        expanded ? "mb-2" : "mb-1",
+      )}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        className="flex w-full items-center gap-2 text-red-700"
+      >
         <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden>
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75 motion-reduce:animate-none" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-600" />
@@ -412,12 +445,14 @@ function ExamAttemptsNotice({
           className="h-0.5 w-6 shrink-0 rounded-full bg-red-600"
           aria-hidden
         />
-        <p className="text-sm font-semibold leading-none">
+        <span className="text-sm font-semibold leading-none">
           {label}
           <span className="ms-1.5 tabular-nums">{remaining}</span>
-        </p>
-      </div>
-      <p className="mt-2 text-xs leading-relaxed text-red-600">{warning}</p>
+        </span>
+      </button>
+      {expanded ? (
+        <p className="mt-2 text-xs leading-relaxed text-red-600">{warning}</p>
+      ) : null}
     </div>
   );
 }

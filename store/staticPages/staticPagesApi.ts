@@ -10,7 +10,10 @@ export type AppContacts = {
   tiktok: string;
   facebook: string;
   snapchat: string;
+  /** Women's group. API key `whatsapp` (usually under `socials`). */
   whatsapp: string;
+    /** Men's group. API key `mobile`, a link or a list with one link. */
+  menGroup: string;
   instagram: string;
   telegram: string;
   youtube: string;
@@ -20,14 +23,31 @@ function asContactUrl(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** `mobile` is either a link string or a one-item list of the men's group URL. */
+function firstContactUrl(value: unknown): string {
+  const direct = asContactUrl(value);
+  if (direct) return direct;
+  if (!Array.isArray(value)) return "";
+  for (const item of value) {
+    const url = asContactUrl(item);
+    if (url) return url;
+  }
+  return "";
+}
+
 function mapAppContacts(payload: unknown): AppContacts {
   const r = payload as { data?: Record<string, unknown> };
   const raw = r?.data && typeof r.data === "object" ? r.data : {};
+  const socialSource = raw.socials ?? raw.social;
   const social =
-    raw.social && typeof raw.social === "object"
-      ? (raw.social as Record<string, unknown>)
+    socialSource && typeof socialSource === "object"
+      ? (socialSource as Record<string, unknown>)
       : {};
-  const phonesRaw = raw.phones ?? raw.mobile;
+  const phonesRaw = Array.isArray(raw.phones)
+    ? raw.phones
+    : Array.isArray(raw.mobile)
+      ? raw.mobile
+      : [];
 
   const readSocial = (key: string): string =>
     asContactUrl(social[key]) || asContactUrl(raw[key]);
@@ -35,13 +55,12 @@ function mapAppContacts(payload: unknown): AppContacts {
   return {
     x: readSocial("x") || readSocial("twitter"),
     email: asContactUrl(raw.email),
-    phones: Array.isArray(phonesRaw)
-      ? phonesRaw.filter((item): item is string => typeof item === "string")
-      : [],
+    phones: phonesRaw.filter((item): item is string => typeof item === "string"),
     tiktok: readSocial("tiktok"),
     facebook: readSocial("facebook"),
     snapchat: readSocial("snapchat"),
-    whatsapp: asContactUrl(raw.whatsapp),
+    whatsapp: readSocial("whatsapp"),
+    menGroup: firstContactUrl(raw.mobile),
     instagram: readSocial("instagram"),
     telegram: readSocial("telegram"),
     youtube: readSocial("youtube"),

@@ -5,15 +5,19 @@ import { cn } from "@/lib/utils"
 type HeroAuthProps = {
   children?: ReactNode;
   contentClassName?: string;
+  fillScreen?: boolean;
 };
 
-const HeroAuth = ({ children, contentClassName }: HeroAuthProps) => {
+const HeroAuth = ({ children, contentClassName, fillScreen = false }: HeroAuthProps) => {
   return (
-    <div className="relative">
-      <section className="relative h-full  w-full flex items-center justify-center overflow-hidden">
+    <div className={cn("relative", fillScreen && "min-h-dvh")}>
+      <section className={cn(
+        "relative w-full flex items-center justify-center overflow-hidden",
+        fillScreen ? "min-h-dvh bg-[#FBFAF8]" : "h-full",
+      )}>
 
             {/* Left */}
-            <div className="absolute left-0 top-0   w-[40vw]  h-full">
+            <div className={cn("absolute left-0 top-0 w-[40vw]", fillScreen ? "bottom-0" : "h-full")}>
             <Image
                 src="/assets/images/frame2.png"
                 alt=""
@@ -24,7 +28,7 @@ const HeroAuth = ({ children, contentClassName }: HeroAuthProps) => {
             </div>
 
             {/* Right */}
-            <div className="absolute right-0 top-0  w-[40vw] h-full">
+            <div className={cn("absolute right-0 top-0 w-[40vw]", fillScreen ? "bottom-0" : "h-full")}>
             <Image
                 src="/assets/images/frame1.png"
                 alt=""

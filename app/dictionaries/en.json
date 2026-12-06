@@ -281,6 +281,16 @@
       "studentDescription": "I receive content and guidance to grow in seeking knowledge and reach my goals.",
       "next": "Next"
     },
+    "selectGroup": {
+      "title": "Join the",
+      "titleSpan": "academy group",
+      "description": "On WhatsApp, to follow the live broadcast and everything new",
+      "sectionTitle": "Choose a group",
+      "womenTitle": "Women's group",
+      "menTitle": "Men's group",
+      "join": "Join the group",
+      "empty": "This group link is not available right now. Please try again later."
+    },
     "forgetPassword": {
       "title": "Did You Forget ",
       "forgetPassword": "Your Password ?",
