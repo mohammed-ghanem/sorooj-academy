@@ -37,7 +37,7 @@ const STUDY_START_NOTICE = {
     notice:
       "If you do not start studying within 14 days after the study start date according to the settings, your account will be considered not enrolled in the program and your link to the cohort will be removed.",
     gregorianLabel: "Gregorian",
-    hijriLabel: "Hijri", 
+    hijriLabel: "Hijri",
   },
 } as const;
 
@@ -117,22 +117,22 @@ const Ads = () => {
               aria-label={copy.close}
               className="flex h-7 w-7 items-center justify-center rounded-full text-white transition hover:bg-white/15"
             >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 14 14"
-                  fill="none"
-                  aria-hidden
-                >
-                  <path
-                    d="M3 3l8 8M11 3L3 11"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            </div>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                aria-hidden
+              >
+                <path
+                  d="M3 3l8 8M11 3L3 11"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
 
           <div className="p-4">
             <p className="text-[13px] leading-6 text-[#424c61]">
@@ -144,14 +144,22 @@ const Ads = () => {
 
             <div className="mt-3 grid grid-cols-2 gap-2">
               <div className="rounded-xl bg-[#f5f3ed] px-3 py-2">
-                <p className="text-[11px] text-[#737373]">{copy.gregorianLabel}</p>
-                <p className="mt-0.5 text-sm font-bold text-[#9f854e]" dir="ltr">
+                <p className="text-[11px] text-[#737373]">
+                  {copy.gregorianLabel}
+                </p>
+                <p
+                  className="mt-0.5 text-sm font-bold text-[#9f854e]"
+                  dir="ltr"
+                >
                   {STUDY_START_NOTICE.gregorian}
                 </p>
               </div>
               <div className="rounded-xl bg-[#f5f3ed] px-3 py-2">
                 <p className="text-[11px] text-[#737373]">{copy.hijriLabel}</p>
-                <p className="mt-0.5 text-sm font-bold text-[#9f854e]" dir="ltr">
+                <p
+                  className="mt-0.5 text-sm font-bold text-[#9f854e]"
+                  dir="ltr"
+                >
                   {STUDY_START_NOTICE.hijri}
                 </p>
               </div>
@@ -161,7 +169,9 @@ const Ads = () => {
               <p className="mb-1 text-xs font-bold text-[#9f854e]">
                 {copy.noticeTitle}
               </p>
-              <p className="text-[12.5px] leading-6 text-[#424c61]">{copy.notice}</p>
+              <p className="text-[12.5px] leading-6 text-[#424c61]">
+                {copy.notice}
+              </p>
             </div>
           </div>
         </aside>

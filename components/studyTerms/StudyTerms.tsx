@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import SmallHeroSection from "../smallHeroSection/SmallHeroSection";
 import TranslateHook from "@/translate/TranslateHook";
 import LangUseParams from "@/translate/LangUseParams";
@@ -34,6 +34,7 @@ import {
   readRtkQueryHttpStatus,
 } from "@/lib/studentProgram/programErrors";
 import {
+  commitEnrollGate,
   finalizeEnrollGate,
   parseEnrollResponse,
   shouldBlockEnrollRetry,
@@ -126,6 +127,10 @@ const StudyTerms = () => {
     useEnrollInProgramMutation();
   const [fetchTermSubjects] = useLazyGetStudyTermSubjectsQuery();
   const [triggerGetProfile] = useLazyGetProfileQuery();
+  const termActivateRef = useRef(false);
+  const skipInitialTermsRefetch = useRef(true);
+  const refetchStudentTermsRef = useRef(refetchStudentTerms);
+  refetchStudentTermsRef.current = refetchStudentTerms;
 
   function resetGateExtras() {
     setPendingHref(null);
@@ -153,14 +158,16 @@ const StudyTerms = () => {
       setStudiesHaveStarted(snap.studiesHaveStarted);
       return snap;
     } catch (e) {
-      const snap = finalizeEnrollGate(
-        {
-          message: extractApiErrorMessage(e, ""),
-          studyStartsAt: extractStudyStartFromPayload(
-            (e as { data?: unknown })?.data,
-          ),
-        },
-        (e as { data?: unknown })?.data,
+      const snap = commitEnrollGate(
+        finalizeEnrollGate(
+          {
+            message: extractApiErrorMessage(e, ""),
+            studyStartsAt: extractStudyStartFromPayload(
+              (e as { data?: unknown })?.data,
+            ),
+          },
+          (e as { data?: unknown })?.data,
+        ),
       );
       setGateSnapshot(snap);
       setStudiesHaveStarted(snap.studiesHaveStarted);
@@ -268,12 +275,23 @@ const StudyTerms = () => {
     }
   }
 
+  function earlierTermIsIncomplete(termId: number): boolean {
+    const index = studyTerms.findIndex((term) => term.id === termId);
+    if (index <= 0) return false;
+    for (let i = 0; i < index; i++) {
+      if (!isStudyTermCompleted(studyTerms[i])) return true;
+    }
+    return false;
+  }
+
   async function handleTermActivate(
     href: string,
     termId: number,
     termUnlocked: boolean,
     isFirstTerm: boolean,
   ) {
+    if (termActivateRef.current) return;
+
     if (!hasAccessToken()) {
       setGate("login");
       return;
@@ -286,36 +304,47 @@ const StudyTerms = () => {
       return;
     }
 
-    setPendingHref(href);
+    termActivateRef.current = true;
+    try {
+      setPendingHref(href);
 
-    const started = studiesHaveStarted || studiesHaveStartedFromCookie();
+      const started = studiesHaveStarted || studiesHaveStartedFromCookie();
 
-    if (!started) {
-      const snap = await refreshEnrollGate();
-      setStudiesHaveStarted(snap.studiesHaveStarted);
+      if (!started) {
+        const snap = await refreshEnrollGate();
+        setStudiesHaveStarted(snap.studiesHaveStarted);
 
-      if (!snap.studiesHaveStarted) {
-        showStudyNotStarted(snap);
+        if (!snap.studiesHaveStarted) {
+          showStudyNotStarted(snap);
+          return;
+        }
+
+        if (isFirstTerm) {
+          const backendMessage = snap.message.trim();
+          if (backendMessage) {
+            toast.success(backendMessage);
+          }
+        }
+
+        await tryEnterTerm(href, termId);
         return;
       }
 
-      if (isFirstTerm) {
-        const backendMessage = snap.message.trim();
-        if (backendMessage) {
-          toast.success(backendMessage);
-        }
+      if (!studiesHaveStarted) {
+        setStudiesHaveStarted(true);
+      }
+
+      // The card can still say "locked" from a render taken before study
+      // opened. Ask the API unless an earlier term is actually unfinished.
+      if (!termUnlocked && earlierTermIsIncomplete(termId)) {
+        toast.error(st?.completePreviousTerm ?? "");
+        return;
       }
 
       await tryEnterTerm(href, termId);
-      return;
+    } finally {
+      termActivateRef.current = false;
     }
-
-    if (!termUnlocked) {
-      toast.error(st?.completePreviousTerm ?? "");
-      return;
-    }
-
-    await tryEnterTerm(href, termId);
   }
 
   function handleTermKeyDown(
@@ -345,14 +374,35 @@ const StudyTerms = () => {
 
   useEffect(() => {
     if (!sessionReady) return;
-    setStudiesHaveStarted(studiesHaveStartedFromCookie());
-    setStudentTermsMode(shouldUseStudentStudyTermsApi());
+
+    const syncStudyAccess = () => {
+      setStudiesHaveStarted(studiesHaveStartedFromCookie());
+      setStudentTermsMode(shouldUseStudentStudyTermsApi());
+    };
+
+    syncStudyAccess();
+    window.addEventListener("sorooj-auth-session", syncStudyAccess);
+    return () =>
+      window.removeEventListener("sorooj-auth-session", syncStudyAccess);
   }, [lang, sessionReady]);
+
+  useEffect(() => {
+    if (!sessionReady) return;
+    if (skipInitialTermsRefetch.current) {
+      skipInitialTermsRefetch.current = false;
+      return;
+    }
+    if (studiesHaveStarted && !usePublicTermsApi) {
+      void refetchStudentTermsRef.current();
+    }
+  }, [sessionReady, studiesHaveStarted, usePublicTermsApi]);
 
   useEffect(() => {
     if (searchParams.get("studyPending") !== "1") return;
     if (!hasAccessToken() || !isStudentEnrolledFromCookie()) return;
-    void refreshEnrollGate().then((snap) => showStudyNotStarted(snap));
+    void refreshEnrollGate().then((snap) => {
+      if (!snap.studiesHaveStarted) showStudyNotStarted(snap);
+    });
     router.replace(`/${lang}/study-terms`, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, lang]);

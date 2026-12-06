@@ -136,6 +136,42 @@ export function displayNameFromCookie(): string | null {
   return displayNameFromUser(readUserFromCookie());
 }
 
+function flagIsTrue(value: unknown): boolean {
+  return value === true || value === 1 || value === "1";
+}
+
+function readStudiesHaveStartedFlag(
+  data: Record<string, unknown>,
+): boolean | undefined {
+  const value = data.studies_have_started;
+  if (flagIsTrue(value)) return true;
+  if (value === false || value === 0 || value === "0") return false;
+  return undefined;
+}
+
+/** True anywhere in the auth/profile payload wins. Once started, stay started. */
+function readStudiesHaveStartedFromPayload(
+  payload: unknown,
+): boolean | undefined {
+  if (!payload || typeof payload !== "object") return undefined;
+  const root = payload as Record<string, unknown>;
+  const nodes: unknown[] = [root, root.user, root.student, root.data];
+  const data = root.data;
+  if (data && typeof data === "object" && !Array.isArray(data)) {
+    const nested = data as Record<string, unknown>;
+    nodes.push(nested.user, nested.student, nested.enrollment);
+  }
+
+  let sawFalse = false;
+  for (const node of nodes) {
+    if (!node || typeof node !== "object" || Array.isArray(node)) continue;
+    const flag = readStudiesHaveStartedFlag(node as Record<string, unknown>);
+    if (flag === true) return true;
+    if (flag === false) sawFalse = true;
+  }
+  return sawFalse ? false : undefined;
+}
+
 function slimAuthUser(
   source: Record<string, unknown>,
   previous: Record<string, unknown>,
@@ -144,6 +180,10 @@ function slimAuthUser(
     pickNameFromRecord(source) || pickNameFromRecord(previous) || "";
   const email =
     asTrimmedString(source.email) || asTrimmedString(previous.email);
+
+  const studiesHaveStarted = flagIsTrue(previous.studies_have_started)
+    ? true
+    : (source.studies_have_started ?? previous.studies_have_started);
 
   const slim: Record<string, unknown> = {
     id: source.id ?? previous.id,
@@ -154,8 +194,7 @@ function slimAuthUser(
     is_enrolled: source.is_enrolled ?? previous.is_enrolled,
     enrolled: source.enrolled ?? previous.enrolled,
     has_enrollment: source.has_enrollment ?? previous.has_enrollment,
-    studies_have_started:
-      source.studies_have_started ?? previous.studies_have_started,
+    studies_have_started: studiesHaveStarted,
   };
 
   Object.keys(slim).forEach((key) => {
@@ -178,32 +217,26 @@ export function persistAuthUserCookie(
 
   const previous = readUserFromCookie() ?? {};
   const next = slimAuthUser(extracted, previous);
+  if (readStudiesHaveStartedFromPayload(payload) === true) {
+    next.studies_have_started = true;
+  }
+
+  const fallbackUser = {
+    id: next.id,
+    name: next.name,
+    email: next.email,
+    studies_have_started: next.studies_have_started,
+  };
 
   try {
     Cookies.set("user", JSON.stringify(next), authCookieOptions);
     // Verify write — oversized cookies are ignored by the browser.
     if (!Cookies.get("user")) {
-      Cookies.set(
-        "user",
-        JSON.stringify({
-          id: next.id,
-          name: next.name,
-          email: next.email,
-        }),
-        authCookieOptions,
-      );
+      Cookies.set("user", JSON.stringify(fallbackUser), authCookieOptions);
     }
   } catch {
     try {
-      Cookies.set(
-        "user",
-        JSON.stringify({
-          id: next.id,
-          name: next.name,
-          email: next.email,
-        }),
-        authCookieOptions,
-      );
+      Cookies.set("user", JSON.stringify(fallbackUser), authCookieOptions);
     } catch {
       return null;
     }
@@ -214,10 +247,6 @@ export function persistAuthUserCookie(
   }
 
   return next;
-}
-
-function flagIsTrue(value: unknown): boolean {
-  return value === true || value === 1 || value === "1";
 }
 
 export function isStudentEnrolledFromCookie(): boolean {
@@ -263,12 +292,17 @@ export function shouldUseStudentStudyTermsApi(): boolean {
 export function setStudiesHaveStartedInCookie(started: boolean): void {
   const u = readUserFromCookie();
   if (!u) return;
+  if (started && flagIsTrue(u.studies_have_started)) return;
+  if (!started && !flagIsTrue(u.studies_have_started)) return;
   try {
     Cookies.set(
       "user",
       JSON.stringify({ ...u, studies_have_started: started }),
       authCookieOptions,
     );
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("sorooj-auth-session"));
+    }
   } catch {
     /* ignore */
   }

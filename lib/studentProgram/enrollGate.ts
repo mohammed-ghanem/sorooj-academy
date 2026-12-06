@@ -33,23 +33,34 @@ function payloadBlocksStudy(data: Record<string, unknown>): boolean {
 function readStudiesHaveStartedFlag(
   data: Record<string, unknown>,
 ): boolean | undefined {
-  if (data.studies_have_started === true || data.studies_have_started === 1) {
-    return true;
-  }
-  if (data.studies_have_started === false || data.studies_have_started === 0) {
-    return false;
-  }
+  const value = data.studies_have_started;
+  if (value === true || value === 1 || value === "1") return true;
+  if (value === false || value === 0 || value === "0") return false;
   return undefined;
+}
+
+function pushPayloadRecord(
+  records: Record<string, unknown>[],
+  value: unknown,
+) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return;
+  records.push(value as Record<string, unknown>);
 }
 
 function collectPayloadRecords(payload: unknown): Record<string, unknown>[] {
   const records: Record<string, unknown>[] = [];
+  pushPayloadRecord(records, payload);
   if (!payload || typeof payload !== "object") return records;
   const root = payload as Record<string, unknown>;
-  records.push(root);
+  pushPayloadRecord(records, root.data);
+  pushPayloadRecord(records, root.user);
+  pushPayloadRecord(records, root.student);
   const nested = root.data;
-  if (nested && typeof nested === "object") {
-    records.push(nested as Record<string, unknown>);
+  if (nested && typeof nested === "object" && !Array.isArray(nested)) {
+    const data = nested as Record<string, unknown>;
+    pushPayloadRecord(records, data.user);
+    pushPayloadRecord(records, data.student);
+    pushPayloadRecord(records, data.enrollment);
   }
   return records;
 }
@@ -125,23 +136,8 @@ export function finalizeEnrollGate(
   };
 }
 
-/** Parse `POST /enroll-in-program` and sync `studies_have_started` on the user cookie. */
-export function parseEnrollResponse(payload: unknown): EnrollGateSnapshot {
-  const message = extractApiSuccessMessage(payload) ?? "";
-  const studyStartsAt = extractStudyStartFromPayload(payload);
-  const snap = finalizeEnrollGate({ message, studyStartsAt }, payload);
-
-  if (payload && typeof payload === "object") {
-    const records = collectPayloadRecords(payload);
-    for (const rec of records) {
-      const flag = readStudiesHaveStartedFlag(rec);
-      if (flag === true) {
-        setStudiesHaveStartedInCookie(true);
-        break;
-      }
-    }
-  }
-
+/** Write the open-study flag before navigation. A passed start date counts. */
+export function commitEnrollGate(snap: EnrollGateSnapshot): EnrollGateSnapshot {
   if (snap.studiesHaveStarted) {
     setStudiesHaveStartedInCookie(true);
   }
@@ -151,6 +147,15 @@ export function parseEnrollResponse(payload: unknown): EnrollGateSnapshot {
     studiesHaveStarted:
       studiesHaveStartedFromCookie() || snap.studiesHaveStarted,
   };
+}
+
+/** Parse `POST /enroll-in-program` and sync `studies_have_started` on the user cookie. */
+export function parseEnrollResponse(payload: unknown): EnrollGateSnapshot {
+  const message = extractApiSuccessMessage(payload) ?? "";
+  const studyStartsAt = extractStudyStartFromPayload(payload);
+  return commitEnrollGate(
+    finalizeEnrollGate({ message, studyStartsAt }, payload),
+  );
 }
 
 export function canEnterStudyTerm(): boolean {
