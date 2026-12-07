@@ -14,7 +14,7 @@ function PlaylistItemSkeleton() {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-start">
-          <Skeleton className="h-[50px] w-[90px] shrink-0 rounded-md scoundBgColor opacity-15" />
+          <Skeleton className="h-12.5 w-22.5 shrink-0 rounded-md scoundBgColor opacity-15" />
           <div className="min-w-0 flex-1 space-y-2">
             <Skeleton className="h-4 w-3/4 rounded-md scoundBgColor opacity-15" />
             <Skeleton className="h-7 w-24 rounded-md scoundBgColor opacity-15" />
@@ -50,7 +50,7 @@ export default function SingleLessonContentSkeleton() {
             <div className="rounded-2xl bg-white p-4 shadow-r-sm md:p-5">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="mb-4 flex w-full items-center justify-between gap-3">
-                  <Skeleton className="h-5 w-2/5 max-w-[200px] rounded-md scoundBgColor opacity-15" />
+                  <Skeleton className="h-5 w-2/5 max-w-50 rounded-md scoundBgColor opacity-15" />
                   <div className="flex flex-wrap items-center justify-end gap-2">
                     <Skeleton className="h-9 w-32 rounded-md scoundBgColor opacity-15" />
                     <Skeleton className="h-9 w-36 rounded-md scoundBgColor opacity-15" />
@@ -72,7 +72,7 @@ export default function SingleLessonContentSkeleton() {
                 <Skeleton className="h-2 w-full rounded-full scoundBgColor opacity-15" />
               </div>
 
-              <div className="max-h-[560px] overflow-x-hidden overflow-y-auto px-1 pb-2">
+              <div className="max-h-140 overflow-x-hidden overflow-y-auto px-1 pb-2">
                 {Array.from({ length: 3 }).map((_, i) => (
                   <PlaylistItemSkeleton key={`playlist-skeleton-${i}`} />
                 ))}
