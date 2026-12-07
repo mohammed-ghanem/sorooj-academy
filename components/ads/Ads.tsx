@@ -3,13 +3,13 @@
 import { useState } from "react";
 import LangUseParams from "@/translate/LangUseParams";
 
-// آخر يوم يظهر فيه الإعلان. غيّر هذا التاريخ للتحكم في موعد الإغلاق.
+// آخر يوم يظهر فيه الإعلان بتوقيت غرينتش (UTC)، واليوم شامل حتى نهايته.
+// 2026-12-07 يعني الإعلان يبقى ظاهرًا حتى 2026-12-07T23:59:59.999Z
 const AD_END_DATE = "2026-12-07";
 
 function isPastAdEndDate(endDate: string) {
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  return today > endDate;
+  const endUtc = Date.parse(`${endDate}T23:59:59.999Z`);
+  return Date.now() > endUtc;
 }
 
 const STUDY_START_NOTICE = {
