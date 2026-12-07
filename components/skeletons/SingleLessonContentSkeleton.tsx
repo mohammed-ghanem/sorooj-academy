@@ -62,22 +62,24 @@ export default function SingleLessonContentSkeleton() {
             </div>
           </div>
 
-          <div className="order-2 h-fit overflow-hidden rounded-2xl shadow-r-sm lg:order-0 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1">
-            <div className="mb-4 bg-[#faf7f1] px-4 py-4">
-              <div className="mb-2 flex items-center justify-between">
-                <Skeleton className="h-4 w-24 rounded-md scoundBgColor opacity-15" />
-                <Skeleton className="h-4 w-10 rounded-md scoundBgColor opacity-15" />
+          <div className="contents lg:order-0 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:block lg:h-fit lg:overflow-hidden lg:rounded-2xl lg:shadow-r-sm">
+            <div className="order-2 h-fit overflow-hidden rounded-2xl shadow-r-sm lg:order-0 lg:overflow-visible lg:rounded-none lg:shadow-none">
+              <div className="mb-4 bg-[#faf7f1] px-4 py-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <Skeleton className="h-4 w-24 rounded-md scoundBgColor opacity-15" />
+                  <Skeleton className="h-4 w-10 rounded-md scoundBgColor opacity-15" />
+                </div>
+                <Skeleton className="h-2 w-full rounded-full scoundBgColor opacity-15" />
               </div>
-              <Skeleton className="h-2 w-full rounded-full scoundBgColor opacity-15" />
+
+              <div className="max-h-[560px] overflow-x-hidden overflow-y-auto px-1 pb-2">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <PlaylistItemSkeleton key={`playlist-skeleton-${i}`} />
+                ))}
+              </div>
             </div>
 
-            <div className="max-h-[560px] overflow-x-hidden overflow-y-auto px-1 pb-2">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <PlaylistItemSkeleton key={`playlist-skeleton-${i}`} />
-              ))}
-            </div>
-
-            <div className="border-t border-[#efe7d8] mt-8 bg-white px-4 py-4">
+            <div className="order-4 overflow-hidden rounded-2xl bg-white px-4 py-4 shadow-r-sm lg:order-0 lg:mt-8 lg:rounded-none lg:border-t lg:border-[#efe7d8] lg:shadow-none">
               <Skeleton className="h-44 w-full rounded-xl scoundBgColor opacity-15" />
             </div>
           </div>

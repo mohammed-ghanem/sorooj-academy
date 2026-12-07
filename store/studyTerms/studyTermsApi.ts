@@ -714,5 +714,6 @@ export const {
     useGetStudyTermByIdQuery,
     useLazyGetStudyTermByIdQuery,
     useGetStudyTermDetailQuery,
+    useGetStudyTermSubjectsQuery,
     useLazyGetStudyTermSubjectsQuery,
 } = studyTermsApi;

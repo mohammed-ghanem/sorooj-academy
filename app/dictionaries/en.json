@@ -269,7 +269,10 @@
       "nextLessonLockedMessage": "You must pass the current lesson's final exam before moving to the next lesson",
       "subjectFinalExamCardTitle": "Subject final exam",
       "subjectFinalExamCardHint": "You finished the subject lessons — you can now take the final exam",
-      "startSubjectExam": "Start exam"
+      "startSubjectExam": "Start exam",
+      "goToNextSubject": "Go to the next subject",
+      "nextSubjectLockedTitle": "Next subject unavailable",
+      "nextSubjectLockedMessage": "You must pass the previous subject's exam to open this subject"
     },
     "selectAuth": {
       "title": "Login",

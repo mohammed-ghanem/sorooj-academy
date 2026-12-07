@@ -55,10 +55,14 @@ import {
 import {
   scientificTracksApi,
   useGetScientificSubjectDetailQuery,
+  useGetScientificSubjectsByCategoryQuery,
   useLazyGetScientificSubjectExamQuery,
   useSubmitScientificSubjectExamMutation,
 } from "@/store/scientificTracks/scientificTracksApi";
-import { studyTermsApi } from "@/store/studyTerms/studyTermsApi";
+import {
+  studyTermsApi,
+  useGetStudyTermSubjectsQuery,
+} from "@/store/studyTerms/studyTermsApi";
 import { store } from "@/store/store";
 import type { StudyLessonVideo } from "@/types/studyLessonDetail";
 import type {
@@ -478,6 +482,7 @@ const SingleLessonContent = () => {
 
   const [accessDeniedOpen, setAccessDeniedOpen] = useState(false);
   const [nextLessonBlockedOpen, setNextLessonBlockedOpen] = useState(false);
+  const [nextSubjectLockedOpen, setNextSubjectLockedOpen] = useState(false);
   const [activeVideoId, setActiveVideoId] = useState("");
   const [activeLessonTab, setActiveLessonTab] = useState<
     "description" | "files"
@@ -637,6 +642,50 @@ const SingleLessonContent = () => {
       subjectFinalExamUi &&
       subjectFinalExamUi.phase !== "hidden",
   );
+  const subjectExamPassed = subjectFinalExamUi?.phase === "passed";
+
+  const { data: termSubjects } = useGetStudyTermSubjectsQuery(
+    { id: termId ?? "", lang: lang ?? "ar" },
+    {
+      skip:
+        isScientificTrack || !termId || !apiReady || !subjectExamPassed,
+    },
+  );
+
+  const { data: trackCategory } = useGetScientificSubjectsByCategoryQuery(
+    { categoryId: categoryId ?? "", lang: lang ?? "ar" },
+    {
+      skip:
+        !isScientificTrack || !categoryId || !apiReady || !subjectExamPassed,
+    },
+  );
+
+  const nextSubject = useMemo(() => {
+    if (!subjectExamPassed) return null;
+
+    const currentId = isScientificTrack ? subjectIdNum : contentIdNum;
+    if (Number.isNaN(currentId)) return null;
+
+    const list = isScientificTrack
+      ? (trackCategory?.subjects ?? [])
+      : (termSubjects ?? []);
+    const index = list.findIndex((item) => item.id === currentId);
+    if (index < 0 || index >= list.length - 1) return null;
+
+    const next = list[index + 1];
+    return {
+      id: next.id,
+      title: next.title,
+      canAccess: next.canAccessSubject,
+    };
+  }, [
+    contentIdNum,
+    isScientificTrack,
+    subjectExamPassed,
+    subjectIdNum,
+    termSubjects,
+    trackCategory?.subjects,
+  ]);
   const subjectExamEntityId = isScientificTrack ? subjectIdNum : contentIdNum;
   const canOpenNextLesson = Boolean(lesson?.studentHasPassedLessonExam);
 
@@ -706,6 +755,28 @@ const SingleLessonContent = () => {
     nextLesson,
     router,
     subjectId,
+    termId,
+  ]);
+
+  const handleNextSubjectActivate = useCallback(() => {
+    if (!nextSubject) return;
+
+    if (!nextSubject.canAccess) {
+      setNextSubjectLockedOpen(true);
+      return;
+    }
+
+    const href = isScientificTrack
+      ? `/${lang ?? "ar"}/single-learning-pathes/${categoryId}/subject/${nextSubject.id}`
+      : `/${lang ?? "ar"}/study-terms/${termId}/content/${nextSubject.id}`;
+
+    router.push(href);
+  }, [
+    categoryId,
+    isScientificTrack,
+    lang,
+    nextSubject,
+    router,
     termId,
   ]);
 
@@ -1847,8 +1918,9 @@ const SingleLessonContent = () => {
                 </div>
               </div>
 
-              {/* Video playlist + progress */}
-              <div className="order-2 lg:order-0 lg:col-span-4 lg:row-span-2 lg:row-start-1 lg:col-start-9 rounded-2xl shadow-r-sm overflow-hidden h-fit">
+              {/* Playlist stays with the lesson. On small screens the next-step card is a later grid item so description and files stay above it. */}
+              <div className="contents lg:order-0 lg:col-span-4 lg:row-span-2 lg:row-start-1 lg:col-start-9 lg:block lg:h-fit lg:overflow-hidden lg:rounded-2xl lg:shadow-r-sm">
+                <div className="order-2 h-fit overflow-hidden rounded-2xl shadow-r-sm lg:order-0 lg:overflow-visible lg:rounded-none lg:shadow-none">
                 <div className="px-4 py-4 mb-4 bg-[#faf7f1]">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-sm font-semibold mainColor">
@@ -1974,9 +2046,10 @@ const SingleLessonContent = () => {
                   }
                 </div>
                 ) : null}
+                </div>
 
                 {showSubjectFinalExamCard && subjectFinalExamUi ? (
-                  <div className="border-t border-[#efe7d8] mt-8 bg-white px-4 py-4">
+                  <div className="order-4 overflow-hidden rounded-2xl bg-white px-4 py-4 shadow-r-sm lg:order-0 lg:mt-8 lg:rounded-none lg:border-t lg:border-[#efe7d8] lg:shadow-none">
                     {(() => {
                       const phase = subjectFinalExamUi.phase;
                       const passed = phase === "passed";
@@ -2128,9 +2201,44 @@ const SingleLessonContent = () => {
                         </div>
                       );
                     })()}
+                    {subjectExamPassed && nextSubject ? (
+                      <button
+                        type="button"
+                        onClick={handleNextSubjectActivate}
+                        aria-label={
+                          nextSubject.title
+                            ? `${t?.goToNextSubject ?? ""} — ${nextSubject.title}`
+                            : t?.goToNextSubject
+                        }
+                        className="bkMainColor mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#9F854E] px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9f854e]/40"
+                      >
+                        <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-75" />
+                          <span className="relative inline-flex h-3 w-3 rounded-full bg-[#25D366] shadow-[0_0_0_3px_rgba(37,211,102,0.2)]" />
+                        </span>
+                        <span className="min-w-0 text-center">
+                          <span className="block text-white">{t?.goToNextSubject}</span>
+                          {nextSubject.title ? (
+                            <span className="mt-0.5 block truncate text-xs font-medium text-white">
+                              {truncateWithEllipsis(
+                                nextSubject.title,
+                                LESSON_CARD_SUMMARY_MAX_LENGTH,
+                              )}
+                            </span>
+                          ) : null}
+                        </span>
+                        <Image
+                          src="/assets/images/arrow-left.svg"
+                          width={20}
+                          height={20}
+                          alt=""
+                          className="brightness-0 invert"
+                        />
+                      </button>
+                    ) : null}
                   </div>
                 ) : nextLesson && nextLessonIndex >= 0 ? (
-                  <div className="border-t border-[#efe7d8] mt-8 bg-white px-4 py-4">
+                  <div className="order-4 overflow-hidden rounded-2xl bg-white px-4 py-4 shadow-r-sm lg:order-0 lg:mt-8 lg:rounded-none lg:border-t lg:border-[#efe7d8] lg:shadow-none">
                     {(() => {
                       const completed = isLessonFullyCompleted(nextLesson);
                       const lessonSummary =
@@ -2294,6 +2402,19 @@ const SingleLessonContent = () => {
             description={t?.nextLessonLockedMessage}
             primaryLabel={subjectT?.close ?? ""}
             onPrimaryClick={() => setNextLessonBlockedOpen(false)}
+            dir={dir}
+          />
+
+          <InfoModal
+            open={nextSubjectLockedOpen}
+            onOpenChange={setNextSubjectLockedOpen}
+            variant="info"
+            title={t?.nextSubjectLockedTitle ?? ""}
+            description={
+              t?.nextSubjectLockedMessage ?? subjectT?.subjectLockedMessage
+            }
+            primaryLabel={subjectT?.close ?? ""}
+            onPrimaryClick={() => setNextSubjectLockedOpen(false)}
             dir={dir}
           />
 

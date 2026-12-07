@@ -49,6 +49,8 @@ export type ScientificTrackSubject = {
   lessonsProgress: ScientificTrackLessonsProgress;
   orderIndex: number;
   isActive: boolean;
+  isLocked: boolean;
+  canAccessSubject: boolean;
   categoryId?: number;
   categoryName?: string;
   hasActiveSubjectExam: boolean;

@@ -227,6 +227,11 @@ function mapSubject(raw: SubjectApiPayload): ScientificTrackSubject | null {
     lessonsProgress,
     orderIndex: Number(raw.order_index) || 0,
     isActive: asBoolean(raw.is_active),
+    isLocked: raw.is_locked === true || raw.is_locked === 1,
+    canAccessSubject:
+      raw.can_access_subject === undefined
+        ? !(raw.is_locked === true || raw.is_locked === 1)
+        : asBoolean(raw.can_access_subject),
     categoryId,
     categoryName: asNonEmptyString(raw.category?.name) || undefined,
     hasActiveSubjectExam: asBoolean(raw.has_active_subject_exam),
