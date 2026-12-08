@@ -25,6 +25,8 @@
     "@radix-ui/react-tooltip": "^1.2.8",
     "@reduxjs/toolkit": "^2.8.2",
     "axios": "^1.10.0",
+    "baseline-browser-mapping": "^2.11.42",
+    "caniuse-lite": "^1.0.30001832",
     "ckeditor5": "^47.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
