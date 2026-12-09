@@ -10,6 +10,7 @@ import TranslateHook from "@/translate/TranslateHook";
 import { useGetLiveBroadcastQuery } from "@/store/studentHome/studentHomeApi";
 import { youtubeEmbedSrc } from "@/lib/liveBroadcast/schedule";
 import logo from "@/public/assets/images/logoo.png";
+import { useEffect, useState } from "react";
 
 const LiveBroadcastWatch = () => {
   const lang = LangUseParams() ?? "ar";
@@ -19,8 +20,14 @@ const LiveBroadcastWatch = () => {
   const { data: broadcast, isLoading, isFetching } = useGetLiveBroadcastQuery({
     lang,
   });
-  const loading = (isLoading || isFetching) && broadcast === undefined;
-  const embedSrc = broadcast ? youtubeEmbedSrc(broadcast) : "";
+  const [origin, setOrigin] = useState("");
+  const loading = ((isLoading || isFetching) && broadcast === undefined) || !origin;
+  const embedSrc =
+    broadcast && origin ? youtubeEmbedSrc(broadcast, origin) : "";
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
 
   return (
     <div>
@@ -78,6 +85,7 @@ const LiveBroadcastWatch = () => {
                     title={t?.watchTitleSpan ?? "Live broadcast"}
                     className="absolute inset-0 h-full w-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
                   />
                 </div>

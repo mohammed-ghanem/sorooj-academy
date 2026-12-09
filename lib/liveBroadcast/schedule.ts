@@ -68,24 +68,33 @@ export function isBroadcastAnnouncementOpen(
   return now < start + HIDE_AFTER_MS;
 }
 
-export function youtubeEmbedSrc(broadcast: LiveBroadcast): string {
+export function youtubeEmbedSrc(
+  broadcast: LiveBroadcast,
+  origin?: string,
+): string {
   const id = broadcast.youtubeVideoId.trim();
+  let src = "";
+
   if (/^[A-Za-z0-9_-]{6,}$/.test(id)) {
-    return `https://www.youtube.com/embed/${id}`;
-  }
-
-  try {
-    const url = new URL(broadcast.embedUrl);
-    const host = url.hostname.replace(/^www\./, "");
-    if (
-      (host === "youtube.com" || host === "youtube-nocookie.com") &&
-      url.pathname.startsWith("/embed/")
-    ) {
-      return url.toString();
+    src = `https://www.youtube.com/embed/${id}`;
+  } else {
+    try {
+      const url = new URL(broadcast.embedUrl);
+      const host = url.hostname.replace(/^www\./, "");
+      if (
+        (host === "youtube.com" || host === "youtube-nocookie.com") &&
+        url.pathname.startsWith("/embed/")
+      ) {
+        src = url.toString();
+      }
+    } catch {
+      src = "";
     }
-  } catch {
-    return "";
   }
 
-  return "";
+  if (!src || !origin) return src;
+
+  const embed = new URL(src);
+  embed.searchParams.set("origin", origin);
+  return embed.toString();
 }
