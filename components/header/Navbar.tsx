@@ -26,6 +26,7 @@ const NAV_FALLBACK = {
     StudyTopics: "المحاور الدراسية",
     independentScientificPaths: "مسارات علمية مستقلة",
     library: "المكتبة العلمية",
+    liveBroadcast: "البث المباشر",
     contactUs: "تواصل معنا",
     login: "تسجيل الدخول",
     student: "طالب",
@@ -40,6 +41,7 @@ const NAV_FALLBACK = {
     StudyTopics: "Study Topics",
     independentScientificPaths: "Independent Scientific Paths",
     library: "Library",
+    liveBroadcast: "Live broadcast",
     contactUs: "Contact Us",
     login: "Login",
     student: "Student",
@@ -138,40 +140,44 @@ const Navbar = () => {
       href: `/${lang}/single-learning-pathes`,
     },
     { label: nav?.library ?? fallback.library, href: `/${lang}/book-library` },
+    {
+      label: nav?.liveBroadcast ?? fallback.liveBroadcast,
+      href: `/${lang}/live-broadcast`,
+    },
     { label: nav?.contactUs ?? fallback.contactUs, href: `/${lang}/contact-us` },
   ];
 
   return (
     <div className="relative w-full">
       <div className="max-w-7xl mx-auto px-6 py-3">
-        <div className="relative flex items-center justify-between rounded-xl px-6 py-2 bgTitleColorOpacity shadow-sm">
-          <Link href={`/${lang}`}>
+        <div className="relative flex items-center justify-between gap-2 rounded-xl px-3 py-2 bgTitleColorOpacity shadow-sm xl:gap-3 xl:px-6">
+          <Link href={`/${lang}`} className="shrink-0">
             <Image
               src={logo}
               alt={fallback.logo}
               width={logo.width}
               height={logo.height}
-              className="h-auto w-25"
+              className="h-auto w-20 xl:w-25"
               priority
             />
           </Link>
 
           <nav
-            className="hidden lg:flex items-center gap-4 md:gap-5 text-sm lg:text-base"
+            className="hidden min-w-0 flex-1 items-center justify-center gap-x-1 text-[13px] lg:flex xl:gap-x-3 xl:text-sm"
             aria-label={locale === "en" ? "Main" : "القائمة الرئيسية"}
           >
             {navLinks.map((link, index) => (
               <Link
                 key={`${link.label}-${index}`}
                 href={link.href}
-                className="hover:mainColor transition font-bold mainColor"
+                className="whitespace-nowrap font-bold mainColor transition hover:mainColor"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden shrink-0 items-center gap-3 lg:flex">
             <div className="w-9 h-9 rounded-full  flex items-center justify-center text-sm">
               <GlobeBtn />
             </div>
