@@ -11,6 +11,7 @@ import {
   SITE_TITLE_EN,
 } from "@/lib/siteMetadata";
 import { getSiteUrl } from "@/lib/siteUrl";
+import LiveBroadcastAd from "@/components/liveBroadcast/LiveBroadcastAd";
 
 const site = getSiteUrl();
 
@@ -47,6 +48,7 @@ export default async function LangLayout({
   return (
     <Providers>
       <HtmlLang lang={lang} dir={dir} />
+      <LiveBroadcastAd />
       <div>
         <header className="absolute top-0 left-0 w-full z-50 bg-transparent">
           <Header />

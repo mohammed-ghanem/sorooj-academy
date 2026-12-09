@@ -37,7 +37,10 @@ import {
   useRequestSubjectExamAttemptMutation,
   useSubmitSubjectExamMutation,
 } from "@/store/subjects/subjectsApi";
-import { studyTermsApi } from "@/store/studyTerms/studyTermsApi";
+import {
+  studyTermsApi,
+  useGetStudyTermSubjectsQuery,
+} from "@/store/studyTerms/studyTermsApi";
 import { store } from "@/store/store";
 import type { StudyLesson } from "@/types/studySubjectDetail";
 import type { VideoExam, VideoExamAnswerPayload } from "@/types/studyVideoExam";
@@ -211,6 +214,7 @@ const SubjectContent = () => {
     useState(false);
   const [examAttemptRequestPending, setExamAttemptRequestPending] =
     useState(false);
+  const [nextSubjectLockedOpen, setNextSubjectLockedOpen] = useState(false);
 
   const termHref = `/${lang ?? "ar"}/study-terms/${termId}`;
 
@@ -298,6 +302,51 @@ const SubjectContent = () => {
       clearExamAttemptRequestPending("subject", subject.id);
     }
   }, [subject]);
+
+  const subjectExamPassed = subjectFinalExamUi?.phase === "passed";
+  const subjectIsComplete =
+    progressPercent >= 100 ||
+    (subjectLessons.length > 0 &&
+      subjectLessons.every((lesson) => isLessonFullyCompleted(lesson)));
+
+  const { data: termSubjects } = useGetStudyTermSubjectsQuery(
+    { id: termId ?? "", lang: lang ?? "ar" },
+    {
+      skip:
+        !termId || !apiReady || !subjectExamPassed || !subjectIsComplete,
+    },
+  );
+
+  const nextSubject = useMemo(() => {
+    if (!subjectExamPassed || !subjectIsComplete || Number.isNaN(idNum)) {
+      return null;
+    }
+
+    const index = (termSubjects ?? []).findIndex((item) => item.id === idNum);
+    if (index < 0 || index >= (termSubjects ?? []).length - 1) return null;
+
+    const next = termSubjects?.[index + 1];
+    if (!next) return null;
+
+    return {
+      id: next.id,
+      title: next.title,
+      canAccess: next.canAccessSubject,
+    };
+  }, [idNum, subjectExamPassed, subjectIsComplete, termSubjects]);
+
+  const handleNextSubjectActivate = useCallback(() => {
+    if (!nextSubject) return;
+
+    if (!nextSubject.canAccess) {
+      setNextSubjectLockedOpen(true);
+      return;
+    }
+
+    router.push(
+      `/${lang ?? "ar"}/study-terms/${termId}/content/${nextSubject.id}`,
+    );
+  }, [lang, nextSubject, router, termId]);
 
   const showSubjectExamStatusToast = () => {
     if (!subject || !subjectFinalExamUi?.showToastOnClick) return;
@@ -833,7 +882,8 @@ const SubjectContent = () => {
 
             {/* subject details */}
 
-            <div className="lg:col-span-4 w-[95%] mx-auto bg-white rounded-2xl p-4 shadow-r-sm h-fit">
+            <div className="lg:col-span-4 w-[95%] mx-auto h-fit">
+            <div className="bg-white rounded-2xl p-4 shadow-r-sm">
               <div className="relative w-full h-56 mb-4">
                 <Image
                   src={subject.cover || card.src}
@@ -937,6 +987,41 @@ const SubjectContent = () => {
                 </button>
               ) : null}
             </div>
+            {subjectExamPassed && subjectIsComplete && nextSubject ? (
+              <button
+                type="button"
+                onClick={handleNextSubjectActivate}
+                aria-label={
+                  nextSubject.title
+                    ? `${lessonT?.goToNextSubject ?? ""} — ${nextSubject.title}`
+                    : lessonT?.goToNextSubject
+                }
+                className="bkMainColor mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#9F854E] px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9f854e]/40"
+              >
+                <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-75" />
+                  <span className="relative inline-flex h-3 w-3 rounded-full bg-[#25D366] shadow-[0_0_0_3px_rgba(37,211,102,0.2)]" />
+                </span>
+                <span className="min-w-0 text-center">
+                  <span className="block text-white">
+                    {lessonT?.goToNextSubject}
+                  </span>
+                  {nextSubject.title ? (
+                    <span className="mt-0.5 block text-xs font-medium text-white">
+                      {nextSubject.title}
+                    </span>
+                  ) : null}
+                </span>
+                <Image
+                  src="/assets/images/arrow-left.svg"
+                  width={20}
+                  height={20}
+                  alt=""
+                  className="brightness-0 invert"
+                />
+              </button>
+            ) : null}
+            </div>
           </div>
         )}
 
@@ -981,6 +1066,19 @@ const SubjectContent = () => {
           secondaryLabel={
             examAccessBlockedShowRequest ? (t?.close ?? "") : ""
           }
+          dir={dir}
+        />
+
+        <InfoModal
+          open={nextSubjectLockedOpen}
+          onOpenChange={setNextSubjectLockedOpen}
+          variant="info"
+          title={lessonT?.nextSubjectLockedTitle ?? ""}
+          description={
+            lessonT?.nextSubjectLockedMessage ?? t?.subjectLockedMessage
+          }
+          primaryLabel={t?.close ?? ""}
+          onPrimaryClick={() => setNextSubjectLockedOpen(false)}
           dir={dir}
         />
 

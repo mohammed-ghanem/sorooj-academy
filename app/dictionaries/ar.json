@@ -291,6 +291,21 @@
       "join": "انضم إلى المجموعة",
       "empty": "رابط هذه المجموعة غير متاح حاليًا. حاول مرة أخرى لاحقًا."
     },
+    "liveBroadcast": {
+      "region": "إعلان البث المباشر",
+      "close": "إغلاق الإعلان",
+      "eyebrow": "البث المباشر",
+      "gregorianLabel": "ميلادي",
+      "hijriLabel": "هجري",
+      "timeLabel": "موعد البث",
+      "hourLabel": "الساعة",
+      "makkahTime": "بتوقيت مكة المكرمة",
+      "statusLabel": "الحالة",
+      "watch": "اضغط لمشاهدة البث المباشر",
+      "watchTitle": "شاهد",
+      "watchTitleSpan": "البث المباشر",
+      "unavailable": "البث المباشر غير متاح حالياً."
+    },
     "forgetPassword": {
       "title": "هل نسيت",
       "forgetPassword": "كلمة المرور ؟",

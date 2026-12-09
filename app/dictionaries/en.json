@@ -294,6 +294,21 @@
       "join": "Join the group",
       "empty": "This group link is not available right now. Please try again later."
     },
+    "liveBroadcast": {
+      "region": "Live broadcast announcement",
+      "close": "Close announcement",
+      "eyebrow": "Live broadcast",
+      "gregorianLabel": "Gregorian",
+      "hijriLabel": "Hijri",
+      "timeLabel": "Broadcast time",
+      "hourLabel": "Time",
+      "makkahTime": "Makkah time",
+      "statusLabel": "Status",
+      "watch": "Click to watch the live broadcast",
+      "watchTitle": "Watch the",
+      "watchTitleSpan": "live broadcast",
+      "unavailable": "The live broadcast is not available right now."
+    },
     "forgetPassword": {
       "title": "Did You Forget ",
       "forgetPassword": "Your Password ?",

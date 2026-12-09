@@ -228,6 +228,48 @@ function asYear(value: unknown): number | null {
   return null;
 }
 
+export type LiveBroadcast = {
+  id: number;
+  youtubeUrl: string;
+  youtubeVideoId: string;
+  embedUrl: string;
+  description: string;
+  broadcastDate: string;
+  startTime: string;
+  startsAt: string;
+  isVisible: boolean;
+  status: string;
+  statusLabel: string;
+};
+
+function extractLiveBroadcast(payload: unknown): LiveBroadcast | null {
+  const p = payload as any;
+  const raw = p?.data?.live_broadcast ?? p?.data?.liveBroadcast ?? null;
+  if (!raw || typeof raw !== "object") return null;
+
+  const id = toNumericId(raw.id);
+  const youtubeVideoId = asNonEmptyString(raw.youtube_video_id);
+  const embedUrl = asNonEmptyString(raw.embed_url);
+  const youtubeUrl = asNonEmptyString(raw.youtube_url);
+  if (id === undefined && !youtubeVideoId && !embedUrl && !youtubeUrl) {
+    return null;
+  }
+
+  return {
+    id: id ?? 0,
+    youtubeUrl,
+    youtubeVideoId,
+    embedUrl,
+    description: asNonEmptyString(raw.description),
+    broadcastDate: asNonEmptyString(raw.broadcast_date),
+    startTime: asNonEmptyString(raw.start_time),
+    startsAt: asNonEmptyString(raw.starts_at),
+    isVisible: asBooleanFlag(raw.is_visible),
+    status: asNonEmptyString(raw.status),
+    statusLabel: asNonEmptyString(raw.status_label),
+  };
+}
+
 function extractEnrollmentStatus(payload: unknown): EnrollmentStatus {
   const p = payload as any;
   const d = p?.data ?? p ?? {};
@@ -267,6 +309,7 @@ export const studentHomeApi = createApi({
     "HomeMethodologies",
     "HomeStudyLevels",
     "EnrollmentStatus",
+    "LiveBroadcast",
   ],
   endpoints: (builder) => ({
     /** GET `/home-study-levels` → homepage study system timeline. */
@@ -344,6 +387,21 @@ export const studentHomeApi = createApi({
       providesTags: ["HomeStatistics"],
     }),
 
+    /** GET `/live-broadcast` → current live broadcast announcement. */
+    getLiveBroadcast: builder.query<LiveBroadcast | null, { lang: string }>({
+      query: ({ lang }) => ({
+        url: "/live-broadcast",
+        method: "GET",
+        headers: {
+          "Accept-Language": resolveAcceptLanguage(lang),
+        },
+      }),
+      transformResponse: (response: unknown): LiveBroadcast | null => {
+        return extractLiveBroadcast(response);
+      },
+      providesTags: ["LiveBroadcast"],
+    }),
+
     /** GET `/enrollment-status` → homepage batch badge. */
     getEnrollmentStatus: builder.query<EnrollmentStatus, { lang: string }>({
       query: ({ lang }) => ({
@@ -390,5 +448,6 @@ export const {
   useGetHomeFeaturesQuery,
   useGetHomeStatisticsQuery,
   useGetEnrollmentStatusQuery,
+  useGetLiveBroadcastQuery,
   useEnrollInProgramMutation,
 } = studentHomeApi;
