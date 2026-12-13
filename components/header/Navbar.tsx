@@ -149,8 +149,8 @@ const Navbar = () => {
 
   return (
     <div className="relative w-full">
-      <div className="max-w-7xl mx-auto px-6 py-3">
-        <div className="relative flex items-center justify-between gap-2 rounded-xl px-3 py-2 bgTitleColorOpacity shadow-sm xl:gap-3 xl:px-6">
+      <div className="max-w-7xl mx-auto px-2 py-3 xl:px-6">
+        <div className="relative flex items-center justify-between gap-3 rounded-xl px-3 py-2 bgTitleColorOpacity shadow-sm xl:gap-4 xl:px-6">
           <Link href={`/${lang}`} className="shrink-0">
             <Image
               src={logo}
@@ -163,7 +163,7 @@ const Navbar = () => {
           </Link>
 
           <nav
-            className="hidden min-w-0 flex-1 items-center justify-center gap-x-1 text-[13px] lg:flex xl:gap-x-3 xl:text-sm"
+            className="hidden min-w-0 flex-1 items-center justify-center gap-x-2.5 text-sm lg:flex min-[1100px]:gap-x-3 xl:gap-x-5"
             aria-label={locale === "en" ? "Main" : "القائمة الرئيسية"}
           >
             {navLinks.map((link, index) => (
