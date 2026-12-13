@@ -184,15 +184,24 @@ const Navbar = () => {
 
             {translate ? (
               auth.in ? (
-                <NavbarUserMenu
-                  displayName={auth.displayName}
-                  studentFallback={studentFallback}
-                  lang={lang ?? "ar"}
-                />
+                <div className="relative inline-flex shrink-0">
+                  <span
+                    className="invisible whitespace-nowrap px-4 py-2 text-sm xl:hidden"
+                    aria-hidden
+                  >
+                    {loginLabel}
+                  </span>
+                  <NavbarUserMenu
+                    displayName={auth.displayName}
+                    studentFallback={studentFallback}
+                    lang={lang ?? "ar"}
+                    className="absolute inset-0 max-w-none justify-between xl:static xl:w-auto"
+                  />
+                </div>
               ) : (
                 <Link
                   href={`/${lang}/select-auth`}
-                  className="scoundBgColor text-white px-4 py-2 rounded-lg text-sm"
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm text-white scoundBgColor"
                 >
                   {loginLabel}
                 </Link>

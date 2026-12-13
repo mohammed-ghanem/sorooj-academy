@@ -40,6 +40,8 @@ const clearAuthCookies = () => {
 const ARABIC_LETTER =
   /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
+const WIDE_NAME_LENGTH = 15;
+
 function nameDirection(text: string): "rtl" | "ltr" {
   return ARABIC_LETTER.test(text) ? "rtl" : "ltr";
 }
@@ -47,9 +49,7 @@ function nameDirection(text: string): "rtl" | "ltr" {
 function truncateDisplayName(text: string, maxLength: number): string {
   const trimmed = text.trim();
   if (trimmed.length <= maxLength) return trimmed;
-  const cut = trimmed.slice(0, maxLength);
-  // Isolate the run so "..." stays at the end of the name's own direction:
-  // English ends on the right, Arabic ends on the left.
+  const cut = trimmed.slice(0, maxLength).trimEnd();
   const isolate = nameDirection(cut) === "rtl" ? "\u2067" : "\u2066";
   return `${isolate}${cut} ...\u2069`;
 }
@@ -68,8 +68,7 @@ export default function NavbarUserMenu({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const fullLabel = displayName?.trim() || studentFallback || "Student";
-  const triggerLabel = truncateDisplayName(fullLabel, 14);
-  const dropdownLabel = truncateDisplayName(fullLabel, 25);
+  const wideLabel = truncateDisplayName(fullLabel, WIDE_NAME_LENGTH);
   const dd = translate?.pages?.userDropDown;
 
   const handleLogoutConfirm = async () => {
@@ -100,18 +99,25 @@ export default function NavbarUserMenu({
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen} dir={lang === "en" ? "ltr" : "rtl"}>
         <DropdownMenuTrigger
           className={cn(
-            "flex max-w-55 items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-bold mainColor outline-none",
+            "flex min-w-0 items-center gap-1.5 overflow-hidden rounded-lg px-2 py-1.5 text-sm font-bold mainColor outline-none",
             "hover:bg-black/5  focus-visible:ring-[#9F854E]/40 outline-none ",
             " border-none focus-visible:ring-0 focus-visible:ring-offset-0 cursor-pointer",
             className,
           )}
         >
           <span
-            className="whitespace-nowrap"
+            className="min-w-0 flex-1 truncate xl:hidden"
             dir={nameDirection(fullLabel)}
             title={fullLabel}
           >
-            {triggerLabel}
+            {fullLabel}
+          </span>
+          <span
+            className="hidden whitespace-nowrap xl:inline"
+            dir={nameDirection(fullLabel)}
+            title={fullLabel}
+          >
+            {wideLabel}
           </span>
           <ChevronDown className="size-4 shrink-0 opacity-70" aria-hidden />
         </DropdownMenuTrigger>
@@ -126,7 +132,7 @@ export default function NavbarUserMenu({
             dir={nameDirection(fullLabel)}
             title={fullLabel}
           >
-            {dropdownLabel}
+            {fullLabel}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
