@@ -37,10 +37,21 @@ const clearAuthCookies = () => {
   Cookies.remove("auth_otp_flow", { path: "/" });
 };
 
+const ARABIC_LETTER =
+  /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
+function nameDirection(text: string): "rtl" | "ltr" {
+  return ARABIC_LETTER.test(text) ? "rtl" : "ltr";
+}
+
 function truncateDisplayName(text: string, maxLength: number): string {
   const trimmed = text.trim();
   if (trimmed.length <= maxLength) return trimmed;
-  return `${trimmed.slice(0, maxLength)}`;
+  const cut = trimmed.slice(0, maxLength);
+  // Isolate the run so "..." stays at the end of the name's own direction:
+  // English ends on the right, Arabic ends on the left.
+  const isolate = nameDirection(cut) === "rtl" ? "\u2067" : "\u2066";
+  return `${isolate}${cut} ...\u2069`;
 }
 
 export default function NavbarUserMenu({
@@ -57,7 +68,7 @@ export default function NavbarUserMenu({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const fullLabel = displayName?.trim() || studentFallback || "Student";
-  const triggerLabel = truncateDisplayName(fullLabel, 15);
+  const triggerLabel = truncateDisplayName(fullLabel, 14);
   const dropdownLabel = truncateDisplayName(fullLabel, 25);
   const dd = translate?.pages?.userDropDown;
 
@@ -95,7 +106,11 @@ export default function NavbarUserMenu({
             className,
           )}
         >
-          <span className="whitespace-nowrap" title={fullLabel}>
+          <span
+            className="whitespace-nowrap"
+            dir={nameDirection(fullLabel)}
+            title={fullLabel}
+          >
             {triggerLabel}
           </span>
           <ChevronDown className="size-4 shrink-0 opacity-70" aria-hidden />
@@ -108,6 +123,7 @@ export default function NavbarUserMenu({
         >
           <DropdownMenuLabel
             className="max-w-60 font-semibold wrap-break-word"
+            dir={nameDirection(fullLabel)}
             title={fullLabel}
           >
             {dropdownLabel}
